@@ -5,3 +5,4 @@ export * from './expense';
 export * from './income';
 export * from './dollarSale';
 export * from './group';
+export * from './recurring';

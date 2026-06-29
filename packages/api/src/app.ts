@@ -7,10 +7,12 @@ import { authRoutes } from './routes/auth';
 import { catalogRoutes } from './routes/catalog';
 import { dollarSaleRoutes } from './routes/dollarSales';
 import { expenseRoutes } from './routes/expenses';
+import { exportRoutes } from './routes/export';
 import { groupRoutes } from './routes/groups';
 import { health } from './routes/health';
 import { incomeRoutes } from './routes/incomes';
 import { monthRoutes } from './routes/months';
+import { recurringRoutes } from './routes/recurring';
 import { reportRoutes } from './routes/reports';
 import { summaryRoutes } from './routes/summary';
 import { createServices } from './services';
@@ -46,8 +48,9 @@ export function createApp(): Hono<AppEnv> {
   api.route('/', dollarSaleRoutes(services)); // /months/:ym/dollar-sales, /dollar-sales/:id
   api.route('/', summaryRoutes(services)); // /months/:ym/summary
   api.route('/', groupRoutes(services)); // /groups (CRUD)
-  api.route('/', reportRoutes(services)); // /months/:ym/by-category|by-card|by-tag|groups
-  // Próximas fases: dashboard, plantillas, export, ...
+  api.route('/', reportRoutes(services)); // /months/:ym/by-category|by-card|by-tag|groups|/reports/trend
+  api.route('/', recurringRoutes(services)); // /recurring + /months/:ym/apply-recurring
+  api.route('/', exportRoutes(services)); // /months/:ym/export.csv
 
   app.route('/api', api);
   return app;

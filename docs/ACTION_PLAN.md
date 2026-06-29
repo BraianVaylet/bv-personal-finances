@@ -15,7 +15,7 @@ aporta, una **nota didáctica**.
 - [x] **Fase 6** — Resumen y Resto (`d6cdca2`)
 - [x] **Fase 7** — Reportes y grupos 🟢 (**MVP completo**)
 - [x] **Fase 8** — Dashboard y gráficos
-- [ ] **Fase 9** — Valor agregado y robustez
+- [x] **Fase 9** — Recurrentes, export CSV, backup (9.4 ciclos de tarjeta y 9.5 presupuestos quedan como _futuro_)
 
 **Convención de IDs:** `FASE.N` (ej. `2.3`). Prefijo de capa en el título.
 
@@ -201,7 +201,7 @@ con la planilla + mejoras pedidas). 8–9 son valor agregado.
 
 ---
 
-## Fase 9 — Valor agregado y robustez
+## ✅ Fase 9 — Valor agregado y robustez · **9.1-9.3 + 9.6 COMPLETAS** (9.4/9.5 futuro)
 
 - **9.1 · BE+FE — Gastos recurrentes / plantillas.** Marcar gastos como recurrentes
   y precargarlos al crear un mes (`monthService.create` opcional).

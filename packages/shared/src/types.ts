@@ -106,6 +106,21 @@ export interface Income {
   source: string | null; // "carryover" | "manual"
 }
 
+/** Plantilla de gasto recurrente (Fase 9). Sin fecha; se materializa por mes. */
+export interface RecurringExpense {
+  id: string;
+  categoryId: string;
+  subcategoryId: string | null;
+  amount: number;
+  currency: Currency;
+  description: string | null;
+  paidBy: string;
+  paymentMethod: PaymentMethod;
+  cardId: string | null;
+  tag: string | null;
+  active: boolean;
+}
+
 // ── Grupos y reportes (Fase 7) ──────────────────────────────────────────────
 
 export type GroupSelectorType = 'category' | 'subcategory' | 'tag';

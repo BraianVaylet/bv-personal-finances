@@ -3,8 +3,13 @@ import { conflict, notFound } from '../lib/errors';
 import { now } from '../lib/time';
 import type { IncomeRepo } from '../repositories/incomeRepo';
 import type { MonthRepo } from '../repositories/monthRepo';
+import type { RecurringService } from './recurringService';
 
-export function createMonthService(months: MonthRepo, incomes: IncomeRepo) {
+export function createMonthService(
+  months: MonthRepo,
+  incomes: IncomeRepo,
+  recurring: RecurringService,
+) {
   return {
     list: () => months.list(),
 
@@ -33,6 +38,8 @@ export function createMonthService(months: MonthRepo, incomes: IncomeRepo) {
           source: 'carryover',
         });
       }
+      // Precarga los gastos recurrentes activos (alquiler, servicios, suscripciones…).
+      await recurring.applyToMonth(yearMonth);
       return month;
     },
 

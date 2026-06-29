@@ -1,5 +1,5 @@
 import { type Expense, PAYMENT_METHOD_LABELS, formatYearMonth } from '@bv/shared';
-import { ArrowLeft, Plus, Search } from 'lucide-react';
+import { ArrowLeft, Download, Plus, Search } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ExpenseForm } from '../components/ExpenseForm';
@@ -52,10 +52,19 @@ export function Expenses() {
         <Link to="/" aria-label="Volver" className="text-muted hover:text-fg">
           <ArrowLeft size={20} />
         </Link>
-        <div>
+        <div className="flex-1">
           <h1 className="font-semibold text-fg text-lg leading-tight">Gastos</h1>
           <p className="text-dim text-xs capitalize">{formatYearMonth(month)}</p>
         </div>
+        {monthExists && (
+          <a
+            href={`/api/months/${month}/export.csv`}
+            aria-label="Exportar CSV"
+            className="text-muted hover:text-fg"
+          >
+            <Download size={20} />
+          </a>
+        )}
       </header>
 
       {!monthExists ? (

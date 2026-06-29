@@ -19,7 +19,8 @@
     "lint": "biome check .",
     "format": "biome format --write .",
     "db:seed": "pnpm --filter @bv/api db:seed",
-    "db:reset": "pnpm --filter @bv/api db:reset"
+    "db:reset": "pnpm --filter @bv/api db:reset",
+    "db:dump": "pnpm --filter @bv/api db:dump"
   },
   "devDependencies": {
     "@biomejs/biome": "1.9.4",

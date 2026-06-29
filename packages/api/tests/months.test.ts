@@ -2,9 +2,12 @@ import { MongoMemoryServer } from 'mongodb-memory-server';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { connectDb, disconnectDb } from '../src/db/connection';
 import { Income, Month, ensureIndexes } from '../src/db/models';
+import { createExpenseRepo } from '../src/repositories/expenseRepo';
 import { createIncomeRepo } from '../src/repositories/incomeRepo';
 import { createMonthRepo } from '../src/repositories/monthRepo';
+import { createRecurringRepo } from '../src/repositories/recurringRepo';
 import { createMonthService } from '../src/services/monthService';
+import { createRecurringService } from '../src/services/recurringService';
 
 let mongo: MongoMemoryServer;
 
@@ -25,7 +28,8 @@ beforeEach(async () => {
 
 function svc() {
   const incomes = createIncomeRepo();
-  return { incomes, service: createMonthService(createMonthRepo(), incomes) };
+  const recurring = createRecurringService(createRecurringRepo(), createExpenseRepo());
+  return { incomes, service: createMonthService(createMonthRepo(), incomes, recurring) };
 }
 
 describe('monthService', () => {

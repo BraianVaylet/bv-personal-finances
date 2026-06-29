@@ -1,5 +1,5 @@
 import { formatMoney } from '@bv/shared';
-import { BarChart3, LayoutDashboard, LogOut, Receipt, Tags, Wallet } from 'lucide-react';
+import { BarChart3, LayoutDashboard, LogOut, Receipt, Repeat, Tags, Wallet } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../auth/useAuth';
 import { MonthSwitcher } from '../components/MonthSwitcher';
@@ -120,7 +120,17 @@ export function Home() {
           <Tags size={20} className="text-primary" />
           <div>
             <h2 className="font-semibold text-fg">Catálogos</h2>
-            <p className="text-muted text-sm">Categorías, subcategorías y tarjetas.</p>
+            <p className="text-muted text-sm">Categorías, subcategorías, tarjetas y grupos.</p>
+          </div>
+        </Card>
+      </Link>
+
+      <Link to="/recurring" className="block">
+        <Card className="flex items-center gap-3 transition-colors hover:bg-surface-2">
+          <Repeat size={20} className="text-primary" />
+          <div>
+            <h2 className="font-semibold text-fg">Recurrentes</h2>
+            <p className="text-muted text-sm">Plantillas que se cargan cada mes.</p>
           </div>
         </Card>
       </Link>

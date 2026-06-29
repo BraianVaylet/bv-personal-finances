@@ -10,6 +10,7 @@ import { createExpenseRepo } from '../repositories/expenseRepo';
 import { createGroupRepo } from '../repositories/groupRepo';
 import { createIncomeRepo } from '../repositories/incomeRepo';
 import { createMonthRepo } from '../repositories/monthRepo';
+import { createRecurringRepo } from '../repositories/recurringRepo';
 import { type SessionRepo, createSessionRepo } from '../repositories/sessionRepo';
 import { createUsageRepo } from '../repositories/usageRepo';
 import { createUserRepo } from '../repositories/userRepo';
@@ -20,6 +21,7 @@ import { type ExpenseService, createExpenseService } from './expenseService';
 import { type GroupService, createGroupService } from './groupService';
 import { type IncomeService, createIncomeService } from './incomeService';
 import { type MonthService, createMonthService } from './monthService';
+import { type RecurringService, createRecurringService } from './recurringService';
 import { type ReportService, createReportService } from './reportService';
 import { type SummaryService, createSummaryService } from './summaryService';
 
@@ -33,6 +35,7 @@ export interface Services {
   summary: SummaryService;
   groups: GroupService;
   reports: ReportService;
+  recurring: RecurringService;
   sessions: SessionRepo;
 }
 
@@ -59,7 +62,8 @@ export function createServices(): Services {
   const expenseRepo = createExpenseRepo();
   const dollarSaleRepo = createDollarSaleRepo();
   const groupRepo = createGroupRepo();
-  const months = createMonthService(monthRepo, incomeRepo);
+  const recurring = createRecurringService(createRecurringRepo(), expenseRepo);
+  const months = createMonthService(monthRepo, incomeRepo, recurring);
   const expenses = createExpenseService(expenseRepo, monthRepo);
   const incomes = createIncomeService(incomeRepo, monthRepo);
   const dollarSales = createDollarSaleService(dollarSaleRepo, monthRepo);
@@ -76,6 +80,7 @@ export function createServices(): Services {
     summary,
     groups,
     reports,
+    recurring,
     sessions,
   };
 }

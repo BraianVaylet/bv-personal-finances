@@ -8,6 +8,7 @@ import { Home } from './pages/Home';
 import { Incomes } from './pages/Incomes';
 import { Login } from './pages/Login';
 import { Recover } from './pages/Recover';
+import { Recurring } from './pages/Recurring';
 import { Register } from './pages/Register';
 import { Reports } from './pages/Reports';
 import { Summary } from './pages/Summary';
@@ -27,6 +28,7 @@ export function App() {
         <Route path="/summary" element={<Summary />} />
         <Route path="/reports" element={<Reports />} />
         <Route path="/dashboard" element={<Dashboard />} />
+        <Route path="/recurring" element={<Recurring />} />
         <Route path="/catalog" element={<Catalog />} />
       </Route>
     </Routes>
