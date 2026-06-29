@@ -41,27 +41,33 @@ export function Home() {
       <MonthSwitcher value={month} onChange={setMonth} />
 
       {current ? (
-        <Card className="space-y-3">
-          <div className="flex items-center justify-between">
-            <h2 className="font-semibold text-fg">Resto manual</h2>
-            <span
-              className={`rounded-md px-2 py-0.5 text-xs ${current.status === 'closed' ? 'bg-surface-2 text-muted' : 'bg-primary-soft text-primary'}`}
-            >
-              {current.status === 'closed' ? 'cerrado' : 'abierto'}
-            </span>
-          </div>
-          <div className="flex gap-6">
-            <div>
-              <p className="text-dim text-xs">ARS</p>
-              <p className="font-semibold text-fg">{formatMoney(current.restoManualArs, 'ARS')}</p>
+        <Link to="/summary" className="block">
+          <Card className="space-y-3 transition-colors hover:bg-surface-2">
+            <div className="flex items-center justify-between">
+              <h2 className="font-semibold text-fg">Resumen del mes</h2>
+              <span
+                className={`rounded-md px-2 py-0.5 text-xs ${current.status === 'closed' ? 'bg-surface-2 text-muted' : 'bg-primary-soft text-primary'}`}
+              >
+                {current.status === 'closed' ? 'cerrado' : 'abierto'}
+              </span>
             </div>
-            <div>
-              <p className="text-dim text-xs">USD</p>
-              <p className="font-semibold text-fg">{formatMoney(current.restoManualUsd, 'USD')}</p>
+            <div className="flex gap-6">
+              <div>
+                <p className="text-dim text-xs">Resto manual ARS</p>
+                <p className="font-semibold text-fg">
+                  {formatMoney(current.restoManualArs, 'ARS')}
+                </p>
+              </div>
+              <div>
+                <p className="text-dim text-xs">Resto manual USD</p>
+                <p className="font-semibold text-fg">
+                  {formatMoney(current.restoManualUsd, 'USD')}
+                </p>
+              </div>
             </div>
-          </div>
-          <p className="text-dim text-xs">La edición del resto y el resumen llegan en la Fase 6.</p>
-        </Card>
+            <p className="text-dim text-xs">Ver ingresos, gastos y resto →</p>
+          </Card>
+        </Link>
       ) : (
         <EmptyState
           title="Mes sin crear"

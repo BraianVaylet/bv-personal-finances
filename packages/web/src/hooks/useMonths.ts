@@ -24,7 +24,10 @@ export function useUpdateMonth() {
   return useMutation({
     mutationFn: ({ yearMonth, ...patch }: MonthUpdateInput & { yearMonth: string }) =>
       api.patch<{ month: Month }>(`/months/${yearMonth}`, patch),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['months'] }),
+    onSuccess: (_data, vars) => {
+      qc.invalidateQueries({ queryKey: ['months'] });
+      qc.invalidateQueries({ queryKey: ['summary', vars.yearMonth] });
+    },
   });
 }
 

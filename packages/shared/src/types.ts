@@ -106,6 +106,20 @@ export interface Income {
   source: string | null; // "carryover" | "manual"
 }
 
+// ── Resumen (Fase 6) ────────────────────────────────────────────────────────
+
+export interface MoneyPair {
+  ars: number; // centavos
+  usd: number; // centavos
+}
+
+export interface Summary {
+  ingresos: MoneyPair;
+  gastos: MoneyPair;
+  restoAuto: MoneyPair;
+  restoManual: MoneyPair;
+}
+
 /** Venta de dólares (Fase 5). price = arsObtained / usdAmount (informativo). */
 export interface DollarSale {
   id: string;

@@ -68,6 +68,19 @@ export function createExpenseRepo() {
       const res = await ExpenseModel.deleteOne({ _id: id });
       return res.deletedCount === 1;
     },
+
+    /** Suma de gastos del mes por moneda (centavos). */
+    async sumByCurrency(yearMonth: string): Promise<{ ARS: number; USD: number }> {
+      const rows = await ExpenseModel.aggregate([
+        { $match: { yearMonth } },
+        { $group: { _id: '$currency', total: { $sum: '$amount' } } },
+      ]);
+      const out = { ARS: 0, USD: 0 };
+      for (const r of rows) {
+        if (r._id === 'ARS' || r._id === 'USD') out[r._id as 'ARS' | 'USD'] = r.total;
+      }
+      return out;
+    },
   };
 }
 

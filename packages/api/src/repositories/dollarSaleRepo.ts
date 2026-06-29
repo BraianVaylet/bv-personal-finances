@@ -62,6 +62,15 @@ export function createDollarSaleRepo() {
       const res = await DollarSaleModel.deleteOne({ _id: id });
       return res.deletedCount === 1;
     },
+
+    /** Suma de ventas del mes (USD vendidos / ARS obtenidos, centavos). */
+    async sumByMonth(yearMonth: string): Promise<{ usd: number; ars: number }> {
+      const rows = await DollarSaleModel.aggregate([
+        { $match: { yearMonth } },
+        { $group: { _id: null, usd: { $sum: '$usdAmount' }, ars: { $sum: '$arsObtained' } } },
+      ]);
+      return { usd: rows[0]?.usd ?? 0, ars: rows[0]?.ars ?? 0 };
+    },
   };
 }
 

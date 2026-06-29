@@ -18,6 +18,7 @@ import { type DollarSaleService, createDollarSaleService } from './dollarSaleSer
 import { type ExpenseService, createExpenseService } from './expenseService';
 import { type IncomeService, createIncomeService } from './incomeService';
 import { type MonthService, createMonthService } from './monthService';
+import { type SummaryService, createSummaryService } from './summaryService';
 
 export interface Services {
   auth: AuthService;
@@ -26,6 +27,7 @@ export interface Services {
   expenses: ExpenseService;
   incomes: IncomeService;
   dollarSales: DollarSaleService;
+  summary: SummaryService;
   sessions: SessionRepo;
 }
 
@@ -49,9 +51,12 @@ export function createServices(): Services {
   });
   const monthRepo = createMonthRepo();
   const incomeRepo = createIncomeRepo();
+  const expenseRepo = createExpenseRepo();
+  const dollarSaleRepo = createDollarSaleRepo();
   const months = createMonthService(monthRepo, incomeRepo);
-  const expenses = createExpenseService(createExpenseRepo(), monthRepo);
+  const expenses = createExpenseService(expenseRepo, monthRepo);
   const incomes = createIncomeService(incomeRepo, monthRepo);
-  const dollarSales = createDollarSaleService(createDollarSaleRepo(), monthRepo);
-  return { auth, catalog, months, expenses, incomes, dollarSales, sessions };
+  const dollarSales = createDollarSaleService(dollarSaleRepo, monthRepo);
+  const summary = createSummaryService(expenseRepo, incomeRepo, dollarSaleRepo, monthRepo);
+  return { auth, catalog, months, expenses, incomes, dollarSales, summary, sessions };
 }

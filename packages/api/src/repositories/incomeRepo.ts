@@ -55,6 +55,15 @@ export function createIncomeRepo() {
       const res = await IncomeModel.deleteOne({ _id: id });
       return res.deletedCount === 1;
     },
+
+    /** Suma de ingresos del mes (centavos). */
+    async sumByMonth(yearMonth: string): Promise<{ ars: number; usd: number }> {
+      const rows = await IncomeModel.aggregate([
+        { $match: { yearMonth } },
+        { $group: { _id: null, ars: { $sum: '$amountArs' }, usd: { $sum: '$amountUsd' } } },
+      ]);
+      return { ars: rows[0]?.ars ?? 0, usd: rows[0]?.usd ?? 0 };
+    },
   };
 }
 
