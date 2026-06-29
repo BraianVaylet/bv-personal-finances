@@ -1,0 +1,168 @@
+import { type Expense, PAYMENT_METHOD_LABELS, formatYearMonth } from '@bv/shared';
+import { ArrowLeft, Plus, Search } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { ExpenseForm } from '../components/ExpenseForm';
+import { MoneyText } from '../components/MoneyText';
+import { EmptyState, Input, Spinner } from '../components/ui';
+import { useCatalog } from '../hooks/useCatalog';
+import { useExpenses } from '../hooks/useExpenses';
+import { useMonths, useSelectedMonth } from '../hooks/useMonths';
+
+export function Expenses() {
+  const [month] = useSelectedMonth();
+  const { data: months } = useMonths();
+  const monthExists = months?.some((m) => m.yearMonth === month) ?? false;
+  const { data: catalog } = useCatalog();
+  const { data: expenses, isLoading } = useExpenses(month, monthExists);
+
+  const [catFilter, setCatFilter] = useState('');
+  const [q, setQ] = useState('');
+  const [formOpen, setFormOpen] = useState(false);
+  const [editing, setEditing] = useState<Expense | null>(null);
+
+  const catById = useMemo(
+    () => new Map((catalog?.categories ?? []).map((c) => [c.id, c])),
+    [catalog],
+  );
+  const cardById = useMemo(() => new Map((catalog?.cards ?? []).map((c) => [c.id, c])), [catalog]);
+  const memberByKey = useMemo(
+    () => new Map((catalog?.members ?? []).map((m) => [m.key, m])),
+    [catalog],
+  );
+
+  const filtered = (expenses ?? []).filter((e) => {
+    if (catFilter && e.categoryId !== catFilter) return false;
+    if (q && !(e.description ?? '').toLowerCase().includes(q.toLowerCase())) return false;
+    return true;
+  });
+
+  function openNew() {
+    setEditing(null);
+    setFormOpen(true);
+  }
+  function openEdit(e: Expense) {
+    setEditing(e);
+    setFormOpen(true);
+  }
+
+  return (
+    <main className="mx-auto flex min-h-full max-w-md flex-col gap-4 px-5 py-8 pb-24">
+      <header className="flex items-center gap-3">
+        <Link to="/" aria-label="Volver" className="text-muted hover:text-fg">
+          <ArrowLeft size={20} />
+        </Link>
+        <div>
+          <h1 className="font-semibold text-fg text-lg leading-tight">Gastos</h1>
+          <p className="text-dim text-xs capitalize">{formatYearMonth(month)}</p>
+        </div>
+      </header>
+
+      {!monthExists ? (
+        <EmptyState
+          title="Mes sin crear"
+          description="Creá este mes desde el inicio para cargar gastos."
+          action={
+            <Link to="/" className="text-primary text-sm hover:underline">
+              Ir al inicio
+            </Link>
+          }
+        />
+      ) : (
+        <>
+          <div className="flex gap-2">
+            <select
+              value={catFilter}
+              onChange={(e) => setCatFilter(e.target.value)}
+              className="h-11 rounded-lg border border-border bg-surface px-2 text-fg text-sm"
+            >
+              <option value="">Todas</option>
+              {(catalog?.categories ?? []).map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.emoji ? `${c.emoji} ` : ''}
+                  {c.label}
+                </option>
+              ))}
+            </select>
+            <div className="relative flex-1">
+              <Search
+                size={16}
+                className="-translate-y-1/2 absolute top-1/2 left-3 text-dim"
+                aria-hidden
+              />
+              <Input
+                placeholder="Buscar detalle…"
+                value={q}
+                onChange={(e) => setQ(e.target.value)}
+                className="pl-9"
+              />
+            </div>
+          </div>
+
+          {isLoading ? (
+            <Spinner />
+          ) : filtered.length === 0 ? (
+            <EmptyState title="Sin gastos" description="Tocá ＋ para agregar el primero." />
+          ) : (
+            <ul className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-surface">
+              {filtered.map((e) => {
+                const cat = catById.get(e.categoryId);
+                const card = e.cardId ? cardById.get(e.cardId) : null;
+                const member = memberByKey.get(e.paidBy);
+                return (
+                  <li key={e.id}>
+                    <button
+                      type="button"
+                      onClick={() => openEdit(e)}
+                      className="flex w-full items-center gap-3 px-4 py-3 text-left hover:bg-surface-2"
+                    >
+                      <span className="text-lg">{cat?.emoji ?? '💸'}</span>
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate text-fg">{cat?.label ?? 'Categoría'}</p>
+                        <p className="truncate text-dim text-xs">
+                          {[
+                            member?.label,
+                            card ? card.label : PAYMENT_METHOD_LABELS[e.paymentMethod],
+                            e.tag ? `#${e.tag}` : null,
+                            e.description,
+                          ]
+                            .filter(Boolean)
+                            .join(' · ')}
+                        </p>
+                      </div>
+                      <MoneyText
+                        amount={e.amount}
+                        currency={e.currency}
+                        className="font-medium text-fg"
+                      />
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </>
+      )}
+
+      {monthExists && catalog && (
+        <>
+          <button
+            type="button"
+            onClick={openNew}
+            aria-label="Agregar gasto"
+            className="fixed right-5 bottom-6 flex h-14 w-14 items-center justify-center rounded-full bg-primary text-on-primary shadow-lg transition-colors hover:bg-primary-strong"
+          >
+            <Plus size={24} />
+          </button>
+          <ExpenseForm
+            open={formOpen}
+            yearMonth={month}
+            catalog={catalog}
+            expense={editing}
+            onClose={() => setFormOpen(false)}
+          />
+        </>
+      )}
+    </main>
+  );
+}

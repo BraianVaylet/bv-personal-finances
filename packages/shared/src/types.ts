@@ -1,4 +1,5 @@
 // Tipos comunes de API. Los DTOs de dominio se agregan por fase.
+import type { Currency, PaymentMethod } from './constants';
 
 /** Códigos de error de la API. Forma del cuerpo: { error: { code, message, details? } }. */
 export type ErrorCode =
@@ -103,4 +104,21 @@ export interface Income {
   amountArs: number; // centavos
   amountUsd: number; // centavos
   source: string | null; // "carryover" | "manual"
+}
+
+// ── Gastos (Fase 4) ─────────────────────────────────────────────────────────
+
+export interface Expense {
+  id: string;
+  yearMonth: string;
+  date: number; // epoch ms
+  categoryId: string;
+  subcategoryId: string | null;
+  amount: number; // centavos, > 0
+  currency: Currency;
+  description: string | null;
+  paidBy: string; // members.key
+  paymentMethod: PaymentMethod;
+  cardId: string | null;
+  tag: string | null;
 }
