@@ -14,7 +14,7 @@ aporta, una **nota didáctica**.
 - [x] **Fase 5** — Ingresos + venta USD (`03bb5c7`)
 - [x] **Fase 6** — Resumen y Resto (`d6cdca2`)
 - [x] **Fase 7** — Reportes y grupos 🟢 (**MVP completo**)
-- [ ] **Fase 8** — Dashboard y gráficos
+- [x] **Fase 8** — Dashboard y gráficos
 - [ ] **Fase 9** — Valor agregado y robustez
 
 **Convención de IDs:** `FASE.N` (ej. `2.3`). Prefijo de capa en el título.
@@ -190,7 +190,7 @@ con la planilla + mejoras pedidas). 8–9 son valor agregado.
 
 ---
 
-## Fase 8 — Dashboard y gráficos
+## ✅ Fase 8 — Dashboard y gráficos · **COMPLETA**
 
 - **8.1 · FE — `StatTile` + Home/Dashboard.** KPIs del mes (ingresos, gastos, resto)
   con `MoneyText`.

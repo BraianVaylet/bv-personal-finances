@@ -2,6 +2,7 @@ import { Route, Routes } from 'react-router-dom';
 import { ProtectedRoute } from './auth/ProtectedRoute';
 import { PublicOnlyRoute } from './auth/PublicOnlyRoute';
 import { Catalog } from './pages/Catalog';
+import { Dashboard } from './pages/Dashboard';
 import { Expenses } from './pages/Expenses';
 import { Home } from './pages/Home';
 import { Incomes } from './pages/Incomes';
@@ -25,6 +26,7 @@ export function App() {
         <Route path="/incomes" element={<Incomes />} />
         <Route path="/summary" element={<Summary />} />
         <Route path="/reports" element={<Reports />} />
+        <Route path="/dashboard" element={<Dashboard />} />
         <Route path="/catalog" element={<Catalog />} />
       </Route>
     </Routes>

@@ -65,7 +65,7 @@ export function createServices(): Services {
   const dollarSales = createDollarSaleService(dollarSaleRepo, monthRepo);
   const summary = createSummaryService(expenseRepo, incomeRepo, dollarSaleRepo, monthRepo);
   const groups = createGroupService(groupRepo);
-  const reports = createReportService(expenseRepo, groupRepo);
+  const reports = createReportService(expenseRepo, groupRepo, incomeRepo, dollarSaleRepo);
   return {
     auth,
     catalog,

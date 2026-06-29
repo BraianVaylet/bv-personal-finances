@@ -123,6 +123,30 @@ export function createExpenseRepo() {
       return reshape(rows, (r) => String(r._id.tag)).map(([tag, t]) => ({ tag, ...t }));
     },
 
+    /** Suma de gastos por mes en un rango (ym lexicográfico). */
+    async sumByMonthRange(
+      from: string,
+      to: string,
+    ): Promise<Map<string, { ars: number; usd: number }>> {
+      const rows = await ExpenseModel.aggregate([
+        { $match: { yearMonth: { $gte: from, $lte: to } } },
+        {
+          $group: {
+            _id: { ym: '$yearMonth', currency: '$currency' },
+            total: { $sum: '$amount' },
+          },
+        },
+      ]);
+      const map = new Map<string, { ars: number; usd: number }>();
+      for (const r of rows) {
+        const acc = map.get(r._id.ym) ?? { ars: 0, usd: 0 };
+        if (r._id.currency === 'USD') acc.usd += r.total;
+        else acc.ars += r.total;
+        map.set(r._id.ym, acc);
+      }
+      return map;
+    },
+
     /** Suma de un grupo (selectores → $or) por moneda. */
     async sumByGroup(
       yearMonth: string,

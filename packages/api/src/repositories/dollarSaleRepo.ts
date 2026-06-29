@@ -71,6 +71,20 @@ export function createDollarSaleRepo() {
       ]);
       return { usd: rows[0]?.usd ?? 0, ars: rows[0]?.ars ?? 0 };
     },
+
+    /** Suma de ventas por mes en un rango. */
+    async sumByMonthRange(
+      from: string,
+      to: string,
+    ): Promise<Map<string, { usd: number; ars: number }>> {
+      const rows = await DollarSaleModel.aggregate([
+        { $match: { yearMonth: { $gte: from, $lte: to } } },
+        {
+          $group: { _id: '$yearMonth', usd: { $sum: '$usdAmount' }, ars: { $sum: '$arsObtained' } },
+        },
+      ]);
+      return new Map(rows.map((r) => [r._id as string, { usd: r.usd, ars: r.ars }]));
+    },
   };
 }
 

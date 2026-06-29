@@ -1,3 +1,4 @@
+import { shiftYearMonth } from '@bv/shared';
 import { Hono } from 'hono';
 import { requireAuth } from '../middleware/auth';
 import { parseObjectId, parseYearMonth } from '../middleware/validate';
@@ -9,6 +10,14 @@ export function reportRoutes(services: Services) {
   const { reports } = services;
 
   r.use('*', requireAuth(services.sessions));
+
+  r.get('/reports/trend', async (c) => {
+    const toQ = c.req.query('to');
+    const fromQ = c.req.query('from');
+    const to = parseYearMonth(toQ ?? new Date().toISOString().slice(0, 7));
+    const from = parseYearMonth(fromQ ?? shiftYearMonth(to, -5));
+    return c.json({ trend: await reports.trend(from, to) });
+  });
 
   r.get('/months/:ym/by-category', async (c) =>
     c.json({ totals: await reports.byCategory(parseYearMonth(c.req.param('ym'))) }),

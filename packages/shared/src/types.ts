@@ -148,6 +148,17 @@ export interface GroupTotal {
   usd: number;
 }
 
+/** Punto de la serie histórica (Fase 8). */
+export interface TrendPoint {
+  yearMonth: string;
+  ingresosArs: number;
+  ingresosUsd: number;
+  gastosArs: number;
+  gastosUsd: number;
+  restoArs: number;
+  restoUsd: number;
+}
+
 // ── Resumen (Fase 6) ────────────────────────────────────────────────────────
 
 export interface MoneyPair {

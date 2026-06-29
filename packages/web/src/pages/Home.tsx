@@ -1,5 +1,5 @@
 import { formatMoney } from '@bv/shared';
-import { BarChart3, LogOut, Receipt, Tags, Wallet } from 'lucide-react';
+import { BarChart3, LayoutDashboard, LogOut, Receipt, Tags, Wallet } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../auth/useAuth';
 import { MonthSwitcher } from '../components/MonthSwitcher';
@@ -74,6 +74,16 @@ export function Home() {
           description="Creá este mes para empezar a cargar movimientos."
         />
       )}
+
+      <Link to="/dashboard" className="block">
+        <Card className="flex items-center gap-3 transition-colors hover:bg-surface-2">
+          <LayoutDashboard size={20} className="text-primary" />
+          <div>
+            <h2 className="font-semibold text-fg">Dashboard</h2>
+            <p className="text-muted text-sm">KPIs y gráficos del mes.</p>
+          </div>
+        </Card>
+      </Link>
 
       <Link to="/expenses" className="block">
         <Card className="flex items-center gap-3 transition-colors hover:bg-surface-2">

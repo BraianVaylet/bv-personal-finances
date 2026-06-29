@@ -64,6 +64,18 @@ export function createIncomeRepo() {
       ]);
       return { ars: rows[0]?.ars ?? 0, usd: rows[0]?.usd ?? 0 };
     },
+
+    /** Suma de ingresos por mes en un rango. */
+    async sumByMonthRange(
+      from: string,
+      to: string,
+    ): Promise<Map<string, { ars: number; usd: number }>> {
+      const rows = await IncomeModel.aggregate([
+        { $match: { yearMonth: { $gte: from, $lte: to } } },
+        { $group: { _id: '$yearMonth', ars: { $sum: '$amountArs' }, usd: { $sum: '$amountUsd' } } },
+      ]);
+      return new Map(rows.map((r) => [r._id as string, { ars: r.ars, usd: r.usd }]));
+    },
   };
 }
 
