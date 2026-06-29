@@ -1,23 +1,20 @@
-import { useQuery } from '@tanstack/react-query';
+import { formatMoney } from '@bv/shared';
 import { LogOut, Tags } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../auth/useAuth';
+import { MonthSwitcher } from '../components/MonthSwitcher';
 import { ThemeToggle } from '../components/ThemeToggle';
-import { Button, Card } from '../components/ui';
-import { api } from '../lib/apiClient';
-
-interface Health {
-  ok: boolean;
-  db: string;
-}
+import { Button, Card, EmptyState } from '../components/ui';
+import { useMonths, useSelectedMonth } from '../hooks/useMonths';
 
 export function Home() {
   const { user, logout } = useAuth();
-  const { data } = useQuery({ queryKey: ['health'], queryFn: () => api.get<Health>('/health') });
-  const dbOk = data?.ok === true;
+  const [month, setMonth] = useSelectedMonth();
+  const { data: months } = useMonths();
+  const current = months?.find((m) => m.yearMonth === month);
 
   return (
-    <main className="mx-auto flex min-h-full max-w-md flex-col gap-6 px-5 py-10">
+    <main className="mx-auto flex min-h-full max-w-md flex-col gap-5 px-5 py-8">
       <header className="flex items-center justify-between">
         <div className="flex items-center gap-3">
           <div className="flex h-10 w-10 items-center justify-center rounded-md bg-primary font-bold text-on-primary">
@@ -41,6 +38,37 @@ export function Home() {
         </div>
       </header>
 
+      <MonthSwitcher value={month} onChange={setMonth} />
+
+      {current ? (
+        <Card className="space-y-3">
+          <div className="flex items-center justify-between">
+            <h2 className="font-semibold text-fg">Resto manual</h2>
+            <span
+              className={`rounded-md px-2 py-0.5 text-xs ${current.status === 'closed' ? 'bg-surface-2 text-muted' : 'bg-primary-soft text-primary'}`}
+            >
+              {current.status === 'closed' ? 'cerrado' : 'abierto'}
+            </span>
+          </div>
+          <div className="flex gap-6">
+            <div>
+              <p className="text-dim text-xs">ARS</p>
+              <p className="font-semibold text-fg">{formatMoney(current.restoManualArs, 'ARS')}</p>
+            </div>
+            <div>
+              <p className="text-dim text-xs">USD</p>
+              <p className="font-semibold text-fg">{formatMoney(current.restoManualUsd, 'USD')}</p>
+            </div>
+          </div>
+          <p className="text-dim text-xs">La edición del resto y el resumen llegan en la Fase 6.</p>
+        </Card>
+      ) : (
+        <EmptyState
+          title="Mes sin crear"
+          description="Creá este mes para empezar a cargar movimientos."
+        />
+      )}
+
       <Link to="/catalog" className="block">
         <Card className="flex items-center gap-3 transition-colors hover:bg-surface-2">
           <Tags size={20} className="text-primary" />
@@ -50,19 +78,6 @@ export function Home() {
           </div>
         </Card>
       </Link>
-
-      <Card>
-        <h3 className="mb-3 font-medium text-muted text-sm uppercase tracking-wide">Estado API</h3>
-        <div className="flex items-center gap-2">
-          <span
-            className={`inline-block h-2.5 w-2.5 rounded-full ${dbOk ? 'bg-ok' : 'bg-danger'}`}
-            aria-hidden
-          />
-          <span className="text-fg text-sm">
-            MongoDB: <strong>{data?.db ?? '—'}</strong>
-          </span>
-        </div>
-      </Card>
     </main>
   );
 }

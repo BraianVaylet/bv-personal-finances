@@ -77,3 +77,30 @@ export interface Catalog {
   cards: CreditCard[];
   members: Member[];
 }
+
+// ── Meses e ingresos (Fase 3 / 5) ───────────────────────────────────────────
+
+export type MonthStatus = 'open' | 'closed';
+
+export interface Month {
+  yearMonth: string; // "YYYY-MM"
+  status: MonthStatus;
+  restoManualArs: number; // centavos
+  restoManualUsd: number; // centavos
+  note: string | null;
+  closedAt: number | null;
+  createdAt: number;
+}
+
+export type IncomeType = 'salary' | 'other';
+
+export interface Income {
+  id: string;
+  yearMonth: string;
+  type: IncomeType;
+  member: string | null; // members.key (cuando type=salary)
+  description: string | null; // (cuando type=other)
+  amountArs: number; // centavos
+  amountUsd: number; // centavos
+  source: string | null; // "carryover" | "manual"
+}

@@ -6,6 +6,7 @@ import { securityHeaders } from './middleware/security';
 import { authRoutes } from './routes/auth';
 import { catalogRoutes } from './routes/catalog';
 import { health } from './routes/health';
+import { monthRoutes } from './routes/months';
 import { createServices } from './services';
 import type { AppEnv } from './types';
 
@@ -33,7 +34,8 @@ export function createApp(): Hono<AppEnv> {
   api.route('/health', health);
   api.route('/auth', authRoutes(services));
   api.route('/', catalogRoutes(services)); // /catalog, /categories, /subcategories, /cards, /members
-  // Próximas fases: '/months', '/expenses', ...
+  api.route('/', monthRoutes(services)); // /months
+  // Próximas fases: '/expenses', '/incomes', ...
 
   app.route('/api', api);
   return app;

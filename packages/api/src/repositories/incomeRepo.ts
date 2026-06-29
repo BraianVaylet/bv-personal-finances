@@ -1,0 +1,51 @@
+import type { Income } from '@bv/shared';
+import { Income as IncomeModel } from '../db/models';
+
+// biome-ignore lint/suspicious/noExplicitAny: docs lean de Mongoose
+function toIncome(d: any): Income {
+  return {
+    id: String(d._id),
+    yearMonth: d.yearMonth,
+    type: d.type,
+    member: d.member ?? null,
+    description: d.description ?? null,
+    amountArs: d.amountArs ?? 0,
+    amountUsd: d.amountUsd ?? 0,
+    source: d.source ?? null,
+  };
+}
+
+export interface CreateIncomeInput {
+  yearMonth: string;
+  type: 'salary' | 'other';
+  member?: string;
+  description?: string;
+  amountArs?: number;
+  amountUsd?: number;
+  source?: string;
+}
+
+export function createIncomeRepo() {
+  return {
+    async create(input: CreateIncomeInput): Promise<Income> {
+      const d = await IncomeModel.create({
+        yearMonth: input.yearMonth,
+        type: input.type,
+        member: input.member ?? null,
+        description: input.description ?? null,
+        amountArs: input.amountArs ?? 0,
+        amountUsd: input.amountUsd ?? 0,
+        source: input.source ?? null,
+      });
+      return toIncome(d);
+    },
+    async listByMonth(yearMonth: string, type?: 'salary' | 'other'): Promise<Income[]> {
+      const filter: Record<string, unknown> = { yearMonth };
+      if (type) filter.type = type;
+      const docs = await IncomeModel.find(filter).sort({ createdAt: 1 }).lean();
+      return docs.map(toIncome);
+    },
+  };
+}
+
+export type IncomeRepo = ReturnType<typeof createIncomeRepo>;

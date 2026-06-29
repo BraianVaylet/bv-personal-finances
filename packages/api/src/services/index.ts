@@ -5,15 +5,19 @@ import {
   createMemberRepo,
   createSubcategoryRepo,
 } from '../repositories/catalogRepos';
+import { createIncomeRepo } from '../repositories/incomeRepo';
+import { createMonthRepo } from '../repositories/monthRepo';
 import { type SessionRepo, createSessionRepo } from '../repositories/sessionRepo';
 import { createUsageRepo } from '../repositories/usageRepo';
 import { createUserRepo } from '../repositories/userRepo';
 import { type AuthService, createAuthService } from './authService';
 import { type CatalogService, createCatalogService } from './catalogService';
+import { type MonthService, createMonthService } from './monthService';
 
 export interface Services {
   auth: AuthService;
   catalog: CatalogService;
+  months: MonthService;
   sessions: SessionRepo;
 }
 
@@ -35,5 +39,6 @@ export function createServices(): Services {
     members: createMemberRepo(),
     usage: createUsageRepo(),
   });
-  return { auth, catalog, sessions };
+  const months = createMonthService(createMonthRepo(), createIncomeRepo());
+  return { auth, catalog, months, sessions };
 }
