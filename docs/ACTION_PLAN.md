@@ -4,6 +4,19 @@ Tareas **chicas**, agrupadas por fase, para construir de a partes. Cada tarea ti
 **capa** (BE/FE/SHARED/INFRA), **depende de**, **criterio de aceptación** y, cuando
 aporta, una **nota didáctica**.
 
+## Estado
+
+- [x] **Fase 0** — Scaffolding (`1673677`)
+- [x] **Fase 1** — Auth (`888e8b6`)
+- [x] **Fase 2** — Catálogos (`6f458c1`)
+- [x] **Fase 3** — Meses + carryover (`d051ce5`)
+- [x] **Fase 4** — Gastos (`f3e4b86`)
+- [x] **Fase 5** — Ingresos + venta USD (`03bb5c7`)
+- [x] **Fase 6** — Resumen y Resto (`d6cdca2`)
+- [ ] **Fase 7** — Reportes y grupos 🟢 (cierra el MVP)
+- [ ] **Fase 8** — Dashboard y gráficos
+- [ ] **Fase 9** — Valor agregado y robustez
+
 **Convención de IDs:** `FASE.N` (ej. `2.3`). Prefijo de capa en el título.
 
 **Orden recomendado:** completar una fase antes de pasar a la siguiente; dentro de
@@ -17,7 +30,7 @@ con la planilla + mejoras pedidas). 8–9 son valor agregado.
 
 ---
 
-## Fase 0 — Scaffolding e infraestructura
+## ✅ Fase 0 — Scaffolding e infraestructura · **COMPLETA** (commit `1673677`)
 
 - **0.1 · INFRA — Monorepo base.** pnpm workspaces + `packages/{shared,api,web}`,
   `tsconfig.base.json`, `biome.json`, scripts root (`dev/build/test/lint/typecheck`).
@@ -43,7 +56,7 @@ con la planilla + mejoras pedidas). 8–9 son valor agregado.
 
 ---
 
-## Fase 1 — Autenticación (token de registro)
+## ✅ Fase 1 — Autenticación (token de registro) · **COMPLETA** (commit `888e8b6`)
 
 - **1.1 · SHARED — Schemas de auth.** Zod: `RegisterInput` (con `registerToken`),
   `LoginInput`, `RecoverInput`.
@@ -65,7 +78,7 @@ con la planilla + mejoras pedidas). 8–9 son valor agregado.
 
 ---
 
-## Fase 2 — Catálogos (categorías, subcategorías, tarjetas, miembros)
+## ✅ Fase 2 — Catálogos (categorías, subcategorías, tarjetas, miembros) · **COMPLETA** (commit `6f458c1`)
 
 > Base de todo lo demás. Acá vive la **regla estrella**: editar impacta en todo,
 > archivar conserva, borrar solo si no se usó.
@@ -90,7 +103,7 @@ con la planilla + mejoras pedidas). 8–9 son valor agregado.
 
 ---
 
-## Fase 3 — Meses (crear, listar, ver) + carryover
+## ✅ Fase 3 — Meses (crear, listar, ver) + carryover · **COMPLETA** (commit `d051ce5`)
 
 - **3.1 · SHARED — `MonthInput`** (`yearMonth` formato `YYYY-MM`) + helper de mes.
 - **3.2 · BE — Modelo + repo `months`** (único por `yearMonth`).
@@ -105,7 +118,7 @@ con la planilla + mejoras pedidas). 8–9 son valor agregado.
 
 ---
 
-## Fase 4 — Gastos (CRUD multimoneda)  ⭐
+## ✅ Fase 4 — Gastos (CRUD multimoneda)  ⭐ · **COMPLETA** (commit `f3e4b86`)
 
 > La pantalla más usada. Acá entran fecha, moneda, subcategoría y tarjeta.
 
@@ -129,7 +142,7 @@ con la planilla + mejoras pedidas). 8–9 son valor agregado.
 
 ---
 
-## Fase 5 — Ingresos y venta de dólares
+## ✅ Fase 5 — Ingresos y venta de dólares · **COMPLETA** (commit `03bb5c7`)
 
 - **5.1 · SHARED — `IncomeInput`, `DollarSaleInput` (Zod).**
 - **5.2 · BE — Modelos + repos + rutas** `incomes` y `dollarSales` (`price`
@@ -142,7 +155,7 @@ con la planilla + mejoras pedidas). 8–9 son valor agregado.
 
 ---
 
-## Fase 6 — Resumen y Resto
+## ✅ Fase 6 — Resumen y Resto · **COMPLETA** (commit `d6cdca2`)
 
 - **6.1 · SHARED — `summary.ts` (puro) + tests.** Implementa las fórmulas de
   FUNCTIONAL §7 a partir de arrays.
@@ -157,7 +170,7 @@ con la planilla + mejoras pedidas). 8–9 son valor agregado.
 
 ---
 
-## Fase 7 — Reportes y grupos (tablas 🟢)
+## ⬜ Fase 7 — Reportes y grupos (tablas 🟢) · _en curso_
 
 - **7.1 · SHARED — `groups.ts` (puro) + `GroupInput` (Zod).** Evalúa selectores →
   match de un gasto.
