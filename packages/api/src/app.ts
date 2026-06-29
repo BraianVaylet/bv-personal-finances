@@ -5,8 +5,10 @@ import { rateLimit } from './middleware/rateLimit';
 import { securityHeaders } from './middleware/security';
 import { authRoutes } from './routes/auth';
 import { catalogRoutes } from './routes/catalog';
+import { dollarSaleRoutes } from './routes/dollarSales';
 import { expenseRoutes } from './routes/expenses';
 import { health } from './routes/health';
+import { incomeRoutes } from './routes/incomes';
 import { monthRoutes } from './routes/months';
 import { createServices } from './services';
 import type { AppEnv } from './types';
@@ -37,7 +39,9 @@ export function createApp(): Hono<AppEnv> {
   api.route('/', catalogRoutes(services)); // /catalog, /categories, /subcategories, /cards, /members
   api.route('/', monthRoutes(services)); // /months
   api.route('/', expenseRoutes(services)); // /months/:ym/expenses, /expenses/:id
-  // Próximas fases: '/incomes', '/reports', ...
+  api.route('/', incomeRoutes(services)); // /months/:ym/incomes, /incomes/:id
+  api.route('/', dollarSaleRoutes(services)); // /months/:ym/dollar-sales, /dollar-sales/:id
+  // Próximas fases: '/reports', ...
 
   app.route('/api', api);
   return app;

@@ -4,6 +4,7 @@ import { PublicOnlyRoute } from './auth/PublicOnlyRoute';
 import { Catalog } from './pages/Catalog';
 import { Expenses } from './pages/Expenses';
 import { Home } from './pages/Home';
+import { Incomes } from './pages/Incomes';
 import { Login } from './pages/Login';
 import { Recover } from './pages/Recover';
 import { Register } from './pages/Register';
@@ -19,6 +20,7 @@ export function App() {
       <Route element={<ProtectedRoute />}>
         <Route path="/" element={<Home />} />
         <Route path="/expenses" element={<Expenses />} />
+        <Route path="/incomes" element={<Incomes />} />
         <Route path="/catalog" element={<Catalog />} />
       </Route>
     </Routes>

@@ -106,6 +106,17 @@ export interface Income {
   source: string | null; // "carryover" | "manual"
 }
 
+/** Venta de dólares (Fase 5). price = arsObtained / usdAmount (informativo). */
+export interface DollarSale {
+  id: string;
+  yearMonth: string;
+  date: number; // epoch ms
+  usdAmount: number; // centavos USD vendidos
+  arsObtained: number; // centavos ARS obtenidos
+  price: number; // ARS por USD
+  note: string | null;
+}
+
 // ── Gastos (Fase 4) ─────────────────────────────────────────────────────────
 
 export interface Expense {

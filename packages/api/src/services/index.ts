@@ -5,6 +5,7 @@ import {
   createMemberRepo,
   createSubcategoryRepo,
 } from '../repositories/catalogRepos';
+import { createDollarSaleRepo } from '../repositories/dollarSaleRepo';
 import { createExpenseRepo } from '../repositories/expenseRepo';
 import { createIncomeRepo } from '../repositories/incomeRepo';
 import { createMonthRepo } from '../repositories/monthRepo';
@@ -13,7 +14,9 @@ import { createUsageRepo } from '../repositories/usageRepo';
 import { createUserRepo } from '../repositories/userRepo';
 import { type AuthService, createAuthService } from './authService';
 import { type CatalogService, createCatalogService } from './catalogService';
+import { type DollarSaleService, createDollarSaleService } from './dollarSaleService';
 import { type ExpenseService, createExpenseService } from './expenseService';
+import { type IncomeService, createIncomeService } from './incomeService';
 import { type MonthService, createMonthService } from './monthService';
 
 export interface Services {
@@ -21,6 +24,8 @@ export interface Services {
   catalog: CatalogService;
   months: MonthService;
   expenses: ExpenseService;
+  incomes: IncomeService;
+  dollarSales: DollarSaleService;
   sessions: SessionRepo;
 }
 
@@ -43,7 +48,10 @@ export function createServices(): Services {
     usage: createUsageRepo(),
   });
   const monthRepo = createMonthRepo();
-  const months = createMonthService(monthRepo, createIncomeRepo());
+  const incomeRepo = createIncomeRepo();
+  const months = createMonthService(monthRepo, incomeRepo);
   const expenses = createExpenseService(createExpenseRepo(), monthRepo);
-  return { auth, catalog, months, expenses, sessions };
+  const incomes = createIncomeService(incomeRepo, monthRepo);
+  const dollarSales = createDollarSaleService(createDollarSaleRepo(), monthRepo);
+  return { auth, catalog, months, expenses, incomes, dollarSales, sessions };
 }

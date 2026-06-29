@@ -45,6 +45,16 @@ export function createIncomeRepo() {
       const docs = await IncomeModel.find(filter).sort({ createdAt: 1 }).lean();
       return docs.map(toIncome);
     },
+    async update(id: string, patch: Record<string, unknown>): Promise<Income | null> {
+      const clean: Record<string, unknown> = {};
+      for (const [k, v] of Object.entries(patch)) if (v !== undefined) clean[k] = v;
+      const d = await IncomeModel.findByIdAndUpdate(id, clean, { new: true }).lean();
+      return d ? toIncome(d) : null;
+    },
+    async remove(id: string): Promise<boolean> {
+      const res = await IncomeModel.deleteOne({ _id: id });
+      return res.deletedCount === 1;
+    },
   };
 }
 
