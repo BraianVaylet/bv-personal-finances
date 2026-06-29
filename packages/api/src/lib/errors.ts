@@ -17,5 +17,10 @@ export const unauthenticated = (m = 'No autenticado.') => new AppError(401, 'UNA
 export const forbidden = (m = 'Prohibido.') => new AppError(403, 'FORBIDDEN', m);
 export const notFound = (m = 'No encontrado.') => new AppError(404, 'NOT_FOUND', m);
 export const conflict = (m = 'Conflicto.') => new AppError(409, 'CONFLICT', m);
-export const validation = (m = 'Datos inválidos.', details?: ErrorDetail[]) =>
+export const validationError = (m = 'Datos inválidos.', details?: ErrorDetail[]) =>
   new AppError(422, 'VALIDATION', m, details);
+export const csrfInvalid = (m = 'Token CSRF inválido.') => new AppError(403, 'FORBIDDEN', m);
+export const rateLimited = (m = 'Demasiados intentos. Probá más tarde.') =>
+  new AppError(429, 'RATE_LIMITED', m);
+export const invalidToken = (m = 'Token de registro inválido.') =>
+  new AppError(401, 'INVALID_TOKEN', m);

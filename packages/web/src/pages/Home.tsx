@@ -1,5 +1,8 @@
 import { useQuery } from '@tanstack/react-query';
+import { LogOut } from 'lucide-react';
+import { useAuth } from '../auth/useAuth';
 import { ThemeToggle } from '../components/ThemeToggle';
+import { Button, Card } from '../components/ui';
 import { api } from '../lib/apiClient';
 
 interface Health {
@@ -7,13 +10,9 @@ interface Health {
   db: string;
 }
 
-export function Landing() {
-  const { data, isLoading, isError } = useQuery({
-    queryKey: ['health'],
-    queryFn: () => api.get<Health>('/health'),
-  });
-
-  const dbLabel = isLoading ? 'verificando…' : isError ? 'sin conexión' : (data?.db ?? '—');
+export function Home() {
+  const { user, logout } = useAuth();
+  const { data } = useQuery({ queryKey: ['health'], queryFn: () => api.get<Health>('/health') });
   const dbOk = data?.ok === true;
 
   return (
@@ -25,21 +24,31 @@ export function Landing() {
           </div>
           <div>
             <h1 className="font-semibold text-fg text-lg leading-tight">BV Finanzas</h1>
-            <p className="text-dim text-xs">v{__APP_VERSION__}</p>
+            <p className="text-dim text-xs">Hola, {user?.alias}</p>
           </div>
         </div>
-        <ThemeToggle />
+        <div className="flex items-center gap-2">
+          <ThemeToggle />
+          <Button
+            variant="secondary"
+            size="sm"
+            onClick={() => logout.mutate()}
+            loading={logout.isPending}
+          >
+            <LogOut size={16} /> Salir
+          </Button>
+        </div>
       </header>
 
-      <section className="rounded-lg border border-border bg-surface p-5">
-        <h2 className="mb-1 font-semibold text-fg">Scaffolding listo 🎉</h2>
+      <Card>
+        <h2 className="mb-1 font-semibold text-fg">Autenticación lista ✅</h2>
         <p className="text-muted text-sm">
-          Monorepo <code>@bv/&#123;shared,api,web&#125;</code> con el sistema de diseño de archery.
-          Próximo: Fase 1 (autenticación con token de registro).
+          Sesión iniciada como <strong>{user?.alias}</strong>. Próximo: Fase 2 (catálogos:
+          categorías, subcategorías, tarjetas).
         </p>
-      </section>
+      </Card>
 
-      <section className="rounded-lg border border-border bg-surface p-5">
+      <Card>
         <h3 className="mb-3 font-medium text-muted text-sm uppercase tracking-wide">Estado API</h3>
         <div className="flex items-center gap-2">
           <span
@@ -47,10 +56,10 @@ export function Landing() {
             aria-hidden
           />
           <span className="text-fg text-sm">
-            MongoDB: <strong>{dbLabel}</strong>
+            MongoDB: <strong>{data?.db ?? '—'}</strong>
           </span>
         </div>
-      </section>
+      </Card>
     </main>
   );
 }

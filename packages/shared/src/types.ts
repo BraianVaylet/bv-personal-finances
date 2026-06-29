@@ -25,3 +25,9 @@ export interface ApiError {
     details?: ErrorDetail[];
   };
 }
+
+/** Usuario expuesto al cliente (sin hashes ni datos sensibles). */
+export interface PublicUser {
+  id: string;
+  alias: string;
+}

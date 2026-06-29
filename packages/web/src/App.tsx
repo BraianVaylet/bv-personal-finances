@@ -1,10 +1,22 @@
 import { Route, Routes } from 'react-router-dom';
-import { Landing } from './pages/Landing';
+import { ProtectedRoute } from './auth/ProtectedRoute';
+import { PublicOnlyRoute } from './auth/PublicOnlyRoute';
+import { Home } from './pages/Home';
+import { Login } from './pages/Login';
+import { Recover } from './pages/Recover';
+import { Register } from './pages/Register';
 
 export function App() {
   return (
     <Routes>
-      <Route path="/" element={<Landing />} />
+      <Route element={<PublicOnlyRoute />}>
+        <Route path="/login" element={<Login />} />
+        <Route path="/register" element={<Register />} />
+        <Route path="/recover" element={<Recover />} />
+      </Route>
+      <Route element={<ProtectedRoute />}>
+        <Route path="/" element={<Home />} />
+      </Route>
     </Routes>
   );
 }

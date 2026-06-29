@@ -3,10 +3,12 @@ import { serve } from '@hono/node-server';
 import { serveStatic } from '@hono/node-server/serve-static';
 import { createApp } from './app';
 import { connectDb } from './db/connection';
+import { ensureIndexes } from './db/models';
 import { env } from './lib/env';
 
 async function main(): Promise<void> {
   await connectDb();
+  await ensureIndexes();
 
   const app = createApp();
 
