@@ -1,0 +1,456 @@
+import type { Category, CreditCard, Subcategory } from '@bv/shared';
+import { Archive, ArchiveRestore, ArrowLeft, Pencil, Plus, Trash2 } from 'lucide-react';
+import { type FormEvent, useState } from 'react';
+import { Link } from 'react-router-dom';
+import {
+  Button,
+  Card,
+  ConfirmDialog,
+  EmptyState,
+  Input,
+  Label,
+  Modal,
+  Spinner,
+} from '../components/ui';
+import { useCardsAdmin, useCategoriesAdmin, useSubcategoriesAdmin } from '../hooks/useCatalog';
+import { ApiError } from '../lib/apiClient';
+import { cn } from '../lib/cn';
+
+type Tab = 'categories' | 'subcategories' | 'cards';
+
+const TABS: { key: Tab; label: string }[] = [
+  { key: 'categories', label: 'Categorías' },
+  { key: 'subcategories', label: 'Subcategorías' },
+  { key: 'cards', label: 'Tarjetas' },
+];
+
+export function Catalog() {
+  const [tab, setTab] = useState<Tab>('categories');
+
+  return (
+    <main className="mx-auto flex min-h-full max-w-md flex-col gap-5 px-5 py-8">
+      <header className="flex items-center gap-3">
+        <Link to="/" aria-label="Volver" className="text-muted hover:text-fg">
+          <ArrowLeft size={20} />
+        </Link>
+        <h1 className="font-semibold text-fg text-lg">Catálogos</h1>
+      </header>
+
+      <div className="flex gap-1 rounded-lg border border-border bg-surface p-1">
+        {TABS.map((t) => (
+          <button
+            key={t.key}
+            type="button"
+            onClick={() => setTab(t.key)}
+            className={cn(
+              'flex-1 rounded-md py-2 font-medium text-sm transition-colors',
+              tab === t.key ? 'bg-primary text-on-primary' : 'text-muted hover:bg-surface-2',
+            )}
+          >
+            {t.label}
+          </button>
+        ))}
+      </div>
+
+      {tab === 'categories' && <CategoriesSection />}
+      {tab === 'subcategories' && <SubcategoriesSection />}
+      {tab === 'cards' && <CardsSection />}
+    </main>
+  );
+}
+
+// ── Fila genérica ──
+function Row({
+  emoji,
+  label,
+  archived,
+  onEdit,
+  onArchive,
+  onDelete,
+}: {
+  emoji?: string | null;
+  label: string;
+  archived: boolean;
+  onEdit: () => void;
+  onArchive: () => void;
+  onDelete: () => void;
+}) {
+  return (
+    <div className="flex items-center gap-3 border-border border-b py-2 last:border-0">
+      <span className="text-lg">{emoji ?? '•'}</span>
+      <span className={cn('flex-1 text-fg', archived && 'text-dim line-through')}>{label}</span>
+      {archived && <span className="text-dim text-xs">archivada</span>}
+      <button
+        type="button"
+        onClick={onEdit}
+        aria-label="Editar"
+        className="text-muted hover:text-fg"
+      >
+        <Pencil size={16} />
+      </button>
+      <button
+        type="button"
+        onClick={onArchive}
+        aria-label={archived ? 'Desarchivar' : 'Archivar'}
+        className="text-muted hover:text-fg"
+      >
+        {archived ? <ArchiveRestore size={16} /> : <Archive size={16} />}
+      </button>
+      <button
+        type="button"
+        onClick={onDelete}
+        aria-label="Borrar"
+        className="text-muted hover:text-danger"
+      >
+        <Trash2 size={16} />
+      </button>
+    </div>
+  );
+}
+
+// ── Categorías ──
+function CategoriesSection() {
+  const { list, create, update, archive, remove } = useCategoriesAdmin();
+  const [editing, setEditing] = useState<Category | null>(null);
+  const [creating, setCreating] = useState(false);
+  const [toDelete, setToDelete] = useState<Category | null>(null);
+
+  const [label, setLabel] = useState('');
+  const [emoji, setEmoji] = useState('');
+  const [color, setColor] = useState('');
+
+  function openCreate() {
+    setLabel('');
+    setEmoji('');
+    setColor('');
+    setCreating(true);
+  }
+  function openEdit(cat: Category) {
+    setLabel(cat.label);
+    setEmoji(cat.emoji ?? '');
+    setColor(cat.color ?? '');
+    setEditing(cat);
+  }
+  function close() {
+    setCreating(false);
+    setEditing(null);
+  }
+  function submit(e: FormEvent) {
+    e.preventDefault();
+    const body = { label, emoji: emoji || undefined, color: color || undefined };
+    if (editing) update.mutate({ id: editing.id, ...body }, { onSuccess: close });
+    else create.mutate(body, { onSuccess: close });
+  }
+
+  const deleteError = remove.error instanceof ApiError ? remove.error.message : undefined;
+
+  if (list.isLoading) return <Spinner />;
+
+  return (
+    <section>
+      <div className="mb-2 flex justify-end">
+        <Button size="sm" onClick={openCreate}>
+          <Plus size={16} /> Nueva
+        </Button>
+      </div>
+      <Card>
+        {list.data && list.data.length > 0 ? (
+          list.data.map((cat) => (
+            <Row
+              key={cat.id}
+              emoji={cat.emoji}
+              label={cat.label}
+              archived={cat.archivedAt !== null}
+              onEdit={() => openEdit(cat)}
+              onArchive={() => archive.mutate({ id: cat.id, archived: cat.archivedAt === null })}
+              onDelete={() => {
+                remove.reset();
+                setToDelete(cat);
+              }}
+            />
+          ))
+        ) : (
+          <EmptyState title="Sin categorías" description="Creá la primera." />
+        )}
+      </Card>
+
+      <Modal
+        open={creating || editing !== null}
+        onClose={close}
+        title={editing ? 'Editar categoría' : 'Nueva categoría'}
+      >
+        <form onSubmit={submit} className="space-y-3">
+          <div>
+            <Label htmlFor="c-label">Nombre</Label>
+            <Input id="c-label" value={label} onChange={(e) => setLabel(e.target.value)} required />
+          </div>
+          <div className="flex gap-3">
+            <div className="w-20">
+              <Label htmlFor="c-emoji">Emoji</Label>
+              <Input id="c-emoji" value={emoji} onChange={(e) => setEmoji(e.target.value)} />
+            </div>
+            <div className="flex-1">
+              <Label htmlFor="c-color">Color</Label>
+              <Input
+                id="c-color"
+                placeholder="#C96442"
+                value={color}
+                onChange={(e) => setColor(e.target.value)}
+              />
+            </div>
+          </div>
+          <Button type="submit" className="w-full" loading={create.isPending || update.isPending}>
+            Guardar
+          </Button>
+        </form>
+      </Modal>
+
+      <ConfirmDialog
+        open={toDelete !== null}
+        title="Borrar categoría"
+        message={`¿Borrar "${toDelete?.label}"? Si está en uso, archivala en su lugar.`}
+        loading={remove.isPending}
+        error={deleteError}
+        onClose={() => setToDelete(null)}
+        onConfirm={() =>
+          toDelete && remove.mutate(toDelete.id, { onSuccess: () => setToDelete(null) })
+        }
+      />
+    </section>
+  );
+}
+
+// ── Subcategorías ──
+function SubcategoriesSection() {
+  const cats = useCategoriesAdmin();
+  const active = cats.list.data?.filter((c) => c.archivedAt === null) ?? [];
+  const [categoryId, setCategoryId] = useState<string>('');
+  const selected = categoryId || active[0]?.id || '';
+  const { list, create, update, archive, remove } = useSubcategoriesAdmin(selected || undefined);
+
+  const [editing, setEditing] = useState<Subcategory | null>(null);
+  const [creating, setCreating] = useState(false);
+  const [toDelete, setToDelete] = useState<Subcategory | null>(null);
+  const [label, setLabel] = useState('');
+  const [emoji, setEmoji] = useState('');
+
+  function close() {
+    setCreating(false);
+    setEditing(null);
+  }
+  function submit(e: FormEvent) {
+    e.preventDefault();
+    if (editing)
+      update.mutate({ id: editing.id, label, emoji: emoji || undefined }, { onSuccess: close });
+    else
+      create.mutate(
+        { categoryId: selected, label, emoji: emoji || undefined },
+        { onSuccess: close },
+      );
+  }
+  const deleteError = remove.error instanceof ApiError ? remove.error.message : undefined;
+
+  return (
+    <section className="space-y-3">
+      <div>
+        <Label htmlFor="parent">Categoría</Label>
+        <select
+          id="parent"
+          value={selected}
+          onChange={(e) => setCategoryId(e.target.value)}
+          className="h-11 w-full rounded-lg border border-border bg-surface px-3 text-fg"
+        >
+          {active.map((c) => (
+            <option key={c.id} value={c.id}>
+              {c.emoji ? `${c.emoji} ` : ''}
+              {c.label}
+            </option>
+          ))}
+        </select>
+      </div>
+
+      <div className="flex justify-end">
+        <Button
+          size="sm"
+          disabled={!selected}
+          onClick={() => {
+            setLabel('');
+            setEmoji('');
+            setCreating(true);
+          }}
+        >
+          <Plus size={16} /> Nueva
+        </Button>
+      </div>
+
+      <Card>
+        {list.isLoading ? (
+          <Spinner />
+        ) : list.data && list.data.length > 0 ? (
+          list.data.map((sub) => (
+            <Row
+              key={sub.id}
+              emoji={sub.emoji}
+              label={sub.label}
+              archived={sub.archivedAt !== null}
+              onEdit={() => {
+                setLabel(sub.label);
+                setEmoji(sub.emoji ?? '');
+                setEditing(sub);
+              }}
+              onArchive={() => archive.mutate({ id: sub.id, archived: sub.archivedAt === null })}
+              onDelete={() => {
+                remove.reset();
+                setToDelete(sub);
+              }}
+            />
+          ))
+        ) : (
+          <EmptyState
+            title="Sin subcategorías"
+            description="Creá la primera para esta categoría."
+          />
+        )}
+      </Card>
+
+      <Modal
+        open={creating || editing !== null}
+        onClose={close}
+        title={editing ? 'Editar subcategoría' : 'Nueva subcategoría'}
+      >
+        <form onSubmit={submit} className="space-y-3">
+          <div>
+            <Label htmlFor="s-label">Nombre</Label>
+            <Input id="s-label" value={label} onChange={(e) => setLabel(e.target.value)} required />
+          </div>
+          <div className="w-24">
+            <Label htmlFor="s-emoji">Emoji</Label>
+            <Input id="s-emoji" value={emoji} onChange={(e) => setEmoji(e.target.value)} />
+          </div>
+          <Button type="submit" className="w-full" loading={create.isPending || update.isPending}>
+            Guardar
+          </Button>
+        </form>
+      </Modal>
+
+      <ConfirmDialog
+        open={toDelete !== null}
+        title="Borrar subcategoría"
+        message={`¿Borrar "${toDelete?.label}"? Si está en uso, archivala en su lugar.`}
+        loading={remove.isPending}
+        error={deleteError}
+        onClose={() => setToDelete(null)}
+        onConfirm={() =>
+          toDelete && remove.mutate(toDelete.id, { onSuccess: () => setToDelete(null) })
+        }
+      />
+    </section>
+  );
+}
+
+// ── Tarjetas ──
+function CardsSection() {
+  const { list, create, update, archive, remove } = useCardsAdmin();
+  const [editing, setEditing] = useState<CreditCard | null>(null);
+  const [creating, setCreating] = useState(false);
+  const [toDelete, setToDelete] = useState<CreditCard | null>(null);
+  const [label, setLabel] = useState('');
+  const [brand, setBrand] = useState('');
+
+  function close() {
+    setCreating(false);
+    setEditing(null);
+  }
+  function submit(e: FormEvent) {
+    e.preventDefault();
+    const body = { label, brand: brand || undefined };
+    if (editing) update.mutate({ id: editing.id, ...body }, { onSuccess: close });
+    else create.mutate(body, { onSuccess: close });
+  }
+  const deleteError = remove.error instanceof ApiError ? remove.error.message : undefined;
+
+  if (list.isLoading) return <Spinner />;
+
+  return (
+    <section>
+      <div className="mb-2 flex justify-end">
+        <Button
+          size="sm"
+          onClick={() => {
+            setLabel('');
+            setBrand('');
+            setCreating(true);
+          }}
+        >
+          <Plus size={16} /> Nueva
+        </Button>
+      </div>
+      <Card>
+        {list.data && list.data.length > 0 ? (
+          list.data.map((card) => (
+            <Row
+              key={card.id}
+              emoji="💳"
+              label={card.label}
+              archived={card.archivedAt !== null}
+              onEdit={() => {
+                setLabel(card.label);
+                setBrand(card.brand ?? '');
+                setEditing(card);
+              }}
+              onArchive={() => archive.mutate({ id: card.id, archived: card.archivedAt === null })}
+              onDelete={() => {
+                remove.reset();
+                setToDelete(card);
+              }}
+            />
+          ))
+        ) : (
+          <EmptyState title="Sin tarjetas" description="Agregá Visa, Mastercard, etc." />
+        )}
+      </Card>
+
+      <Modal
+        open={creating || editing !== null}
+        onClose={close}
+        title={editing ? 'Editar tarjeta' : 'Nueva tarjeta'}
+      >
+        <form onSubmit={submit} className="space-y-3">
+          <div>
+            <Label htmlFor="card-label">Nombre</Label>
+            <Input
+              id="card-label"
+              value={label}
+              onChange={(e) => setLabel(e.target.value)}
+              required
+            />
+          </div>
+          <div>
+            <Label htmlFor="card-brand">Marca (opcional)</Label>
+            <Input
+              id="card-brand"
+              placeholder="visa / master"
+              value={brand}
+              onChange={(e) => setBrand(e.target.value)}
+            />
+          </div>
+          <Button type="submit" className="w-full" loading={create.isPending || update.isPending}>
+            Guardar
+          </Button>
+        </form>
+      </Modal>
+
+      <ConfirmDialog
+        open={toDelete !== null}
+        title="Borrar tarjeta"
+        message={`¿Borrar "${toDelete?.label}"? Si está en uso, archivala en su lugar.`}
+        loading={remove.isPending}
+        error={deleteError}
+        onClose={() => setToDelete(null)}
+        onConfirm={() =>
+          toDelete && remove.mutate(toDelete.id, { onSuccess: () => setToDelete(null) })
+        }
+      />
+    </section>
+  );
+}

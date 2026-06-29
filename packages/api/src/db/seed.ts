@@ -1,19 +1,19 @@
-// Seed idempotente. Se completa en Fase 2 (members, categories, subcategories,
-// cards, groups). Por ahora valida la conexión y reporta qué se sembrará.
-import { CARD_SEED, CATEGORY_SEED, MEMBER_SEED, SUBCATEGORY_SEED } from '@bv/shared';
+// Runner CLI del seed (pnpm db:seed). La lógica vive en seedData.ts.
 import { connectDb, disconnectDb } from './connection';
+import { ensureIndexes } from './models';
+import { seedCatalog } from './seedData';
 
-async function seed(): Promise<void> {
+async function main(): Promise<void> {
   await connectDb();
-  console.log('Conectado. Seed pendiente (Fase 2). Se sembrará:');
-  console.log(`  members:       ${MEMBER_SEED.length}`);
-  console.log(`  categories:    ${CATEGORY_SEED.length}`);
-  console.log(`  subcategories: ${SUBCATEGORY_SEED.length}`);
-  console.log(`  cards:         ${CARD_SEED.length}`);
+  await ensureIndexes();
+  const counts = await seedCatalog();
+  console.log(
+    `Seed OK → members:${counts.members} categories:${counts.categories} subcategories:${counts.subcategories} cards:${counts.cards}`,
+  );
   await disconnectDb();
 }
 
-seed().catch((err) => {
+main().catch((err) => {
   console.error('Seed falló:', err);
   process.exit(1);
 });

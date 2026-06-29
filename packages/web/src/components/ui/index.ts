@@ -1,7 +1,9 @@
 export { Button } from './Button';
 export { Card } from './Card';
+export { ConfirmDialog } from './ConfirmDialog';
 export { EmptyState } from './EmptyState';
 export { FieldError } from './FieldError';
 export { Input } from './Input';
 export { Label } from './Label';
+export { Modal } from './Modal';
 export { Spinner } from './Spinner';

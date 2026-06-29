@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
-import { LogOut } from 'lucide-react';
+import { LogOut, Tags } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { useAuth } from '../auth/useAuth';
 import { ThemeToggle } from '../components/ThemeToggle';
 import { Button, Card } from '../components/ui';
@@ -40,13 +41,15 @@ export function Home() {
         </div>
       </header>
 
-      <Card>
-        <h2 className="mb-1 font-semibold text-fg">Autenticación lista ✅</h2>
-        <p className="text-muted text-sm">
-          Sesión iniciada como <strong>{user?.alias}</strong>. Próximo: Fase 2 (catálogos:
-          categorías, subcategorías, tarjetas).
-        </p>
-      </Card>
+      <Link to="/catalog" className="block">
+        <Card className="flex items-center gap-3 transition-colors hover:bg-surface-2">
+          <Tags size={20} className="text-primary" />
+          <div>
+            <h2 className="font-semibold text-fg">Catálogos</h2>
+            <p className="text-muted text-sm">Categorías, subcategorías y tarjetas.</p>
+          </div>
+        </Card>
+      </Link>
 
       <Card>
         <h3 className="mb-3 font-medium text-muted text-sm uppercase tracking-wide">Estado API</h3>

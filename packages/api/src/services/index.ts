@@ -1,10 +1,19 @@
 import { env, isProd } from '../lib/env';
+import {
+  createCardRepo,
+  createCategoryRepo,
+  createMemberRepo,
+  createSubcategoryRepo,
+} from '../repositories/catalogRepos';
 import { type SessionRepo, createSessionRepo } from '../repositories/sessionRepo';
+import { createUsageRepo } from '../repositories/usageRepo';
 import { createUserRepo } from '../repositories/userRepo';
 import { type AuthService, createAuthService } from './authService';
+import { type CatalogService, createCatalogService } from './catalogService';
 
 export interface Services {
   auth: AuthService;
+  catalog: CatalogService;
   sessions: SessionRepo;
 }
 
@@ -19,5 +28,12 @@ export function createServices(): Services {
     loginMaxAttempts: env.LOGIN_MAX_ATTEMPTS,
     loginLockMinutes: env.LOGIN_LOCK_MINUTES,
   });
-  return { auth, sessions };
+  const catalog = createCatalogService({
+    categories: createCategoryRepo(),
+    subcategories: createSubcategoryRepo(),
+    cards: createCardRepo(),
+    members: createMemberRepo(),
+    usage: createUsageRepo(),
+  });
+  return { auth, catalog, sessions };
 }

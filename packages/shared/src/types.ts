@@ -31,3 +31,49 @@ export interface PublicUser {
   id: string;
   alias: string;
 }
+
+// ── Catálogos (Fase 2) ──────────────────────────────────────────────────────
+
+export interface Category {
+  id: string;
+  label: string;
+  emoji: string | null;
+  color: string | null;
+  sort: number;
+  archivedAt: number | null;
+}
+
+export interface Subcategory {
+  id: string;
+  categoryId: string;
+  label: string;
+  emoji: string | null;
+  sort: number;
+  archivedAt: number | null;
+}
+
+/** Tarjeta de crédito (medio de pago). Nombre evita choque con el componente UI `Card`. */
+export interface CreditCard {
+  id: string;
+  label: string;
+  brand: string | null;
+  sort: number;
+  archivedAt: number | null;
+}
+
+export interface Member {
+  id: string;
+  key: string;
+  label: string;
+  color: string | null;
+  sort: number;
+  archivedAt: number | null;
+}
+
+/** Respuesta de GET /catalog: todo lo necesario para hidratar formularios. */
+export interface Catalog {
+  categories: Category[];
+  subcategories: Subcategory[];
+  cards: CreditCard[];
+  members: Member[];
+}

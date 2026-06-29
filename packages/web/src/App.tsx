@@ -1,6 +1,7 @@
 import { Route, Routes } from 'react-router-dom';
 import { ProtectedRoute } from './auth/ProtectedRoute';
 import { PublicOnlyRoute } from './auth/PublicOnlyRoute';
+import { Catalog } from './pages/Catalog';
 import { Home } from './pages/Home';
 import { Login } from './pages/Login';
 import { Recover } from './pages/Recover';
@@ -16,6 +17,7 @@ export function App() {
       </Route>
       <Route element={<ProtectedRoute />}>
         <Route path="/" element={<Home />} />
+        <Route path="/catalog" element={<Catalog />} />
       </Route>
     </Routes>
   );
