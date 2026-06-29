@@ -1,4 +1,5 @@
 // Borra la base (¡destructivo!). Útil en desarrollo. Se afina en Fase 2.
+import 'dotenv/config';
 import mongoose from 'mongoose';
 import { connectDb, disconnectDb } from './connection';
 

@@ -1,5 +1,6 @@
 // Backup simple: vuelca todas las colecciones a un JSON con timestamp.
 // Portable (no requiere mongodump). Ver docs/SECURITY.md §7.
+import 'dotenv/config';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import mongoose from 'mongoose';

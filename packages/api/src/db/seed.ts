@@ -1,4 +1,5 @@
 // Runner CLI del seed (pnpm db:seed). La lógica vive en seedData.ts.
+import 'dotenv/config';
 import { connectDb, disconnectDb } from './connection';
 import { ensureIndexes } from './models';
 import { seedCatalog } from './seedData';

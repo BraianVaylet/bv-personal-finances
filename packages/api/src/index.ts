@@ -1,4 +1,5 @@
 // Punto de entrada: conecta Mongo, levanta Hono (API + FE estático).
+import 'dotenv/config'; // carga packages/api/.env en local (en prod usa env del host)
 import { serve } from '@hono/node-server';
 import { serveStatic } from '@hono/node-server/serve-static';
 import { createApp } from './app';
