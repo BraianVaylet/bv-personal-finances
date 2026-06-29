@@ -106,6 +106,48 @@ export interface Income {
   source: string | null; // "carryover" | "manual"
 }
 
+// ── Grupos y reportes (Fase 7) ──────────────────────────────────────────────
+
+export type GroupSelectorType = 'category' | 'subcategory' | 'tag';
+
+export interface GroupSelector {
+  type: GroupSelectorType;
+  refId: string | null; // category/subcategory id (si type ≠ tag)
+  value: string | null; // texto del tag (si type = tag)
+}
+
+export interface Group {
+  id: string;
+  name: string;
+  emoji: string | null;
+  selectors: GroupSelector[];
+  sort: number;
+}
+
+/** Total por una clave (categoría/tarjeta/tag/grupo) con columnas ARS y USD. */
+export interface CategoryTotal {
+  categoryId: string;
+  ars: number;
+  usd: number;
+}
+export interface CardTotal {
+  cardId: string;
+  ars: number;
+  usd: number;
+}
+export interface TagTotal {
+  tag: string;
+  ars: number;
+  usd: number;
+}
+export interface GroupTotal {
+  id: string;
+  name: string;
+  emoji: string | null;
+  ars: number;
+  usd: number;
+}
+
 // ── Resumen (Fase 6) ────────────────────────────────────────────────────────
 
 export interface MoneyPair {

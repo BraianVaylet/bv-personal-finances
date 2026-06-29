@@ -1,7 +1,8 @@
-import type { Category, CreditCard, Subcategory } from '@bv/shared';
+import type { Category, CreditCard, Group, Subcategory } from '@bv/shared';
 import { Archive, ArchiveRestore, ArrowLeft, Pencil, Plus, Trash2 } from 'lucide-react';
 import { type FormEvent, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { GroupForm } from '../components/GroupForm';
 import {
   Button,
   Card,
@@ -12,16 +13,23 @@ import {
   Modal,
   Spinner,
 } from '../components/ui';
-import { useCardsAdmin, useCategoriesAdmin, useSubcategoriesAdmin } from '../hooks/useCatalog';
+import {
+  useCardsAdmin,
+  useCatalog,
+  useCategoriesAdmin,
+  useSubcategoriesAdmin,
+} from '../hooks/useCatalog';
+import { useGroupMutations, useGroups } from '../hooks/useGroups';
 import { ApiError } from '../lib/apiClient';
 import { cn } from '../lib/cn';
 
-type Tab = 'categories' | 'subcategories' | 'cards';
+type Tab = 'categories' | 'subcategories' | 'cards' | 'groups';
 
 const TABS: { key: Tab; label: string }[] = [
   { key: 'categories', label: 'Categorías' },
-  { key: 'subcategories', label: 'Subcategorías' },
+  { key: 'subcategories', label: 'Subcat.' },
   { key: 'cards', label: 'Tarjetas' },
+  { key: 'groups', label: 'Grupos' },
 ];
 
 export function Catalog() {
@@ -55,7 +63,89 @@ export function Catalog() {
       {tab === 'categories' && <CategoriesSection />}
       {tab === 'subcategories' && <SubcategoriesSection />}
       {tab === 'cards' && <CardsSection />}
+      {tab === 'groups' && <GroupsSection />}
     </main>
+  );
+}
+
+// ── Grupos (tablas 🟢 configurables) ──
+function GroupsSection() {
+  const { data: catalog } = useCatalog();
+  const { data: groups, isLoading } = useGroups();
+  const { remove } = useGroupMutations();
+  const [form, setForm] = useState<{ open: boolean; item: Group | null }>({
+    open: false,
+    item: null,
+  });
+  const [toDelete, setToDelete] = useState<Group | null>(null);
+  const deleteError = remove.error instanceof ApiError ? remove.error.message : undefined;
+
+  if (isLoading || !catalog) return <Spinner />;
+
+  return (
+    <section>
+      <div className="mb-2 flex justify-end">
+        <Button size="sm" onClick={() => setForm({ open: true, item: null })}>
+          <Plus size={16} /> Nuevo
+        </Button>
+      </div>
+      <Card>
+        {groups && groups.length > 0 ? (
+          groups.map((g) => (
+            <div
+              key={g.id}
+              className="flex items-center gap-3 border-border border-b py-2 last:border-0"
+            >
+              <span className="text-lg">{g.emoji ?? '🟢'}</span>
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-fg">{g.name}</p>
+                <p className="text-dim text-xs">{g.selectors.length} selector(es)</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setForm({ open: true, item: g })}
+                aria-label="Editar"
+                className="text-muted hover:text-fg"
+              >
+                <Pencil size={16} />
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  remove.reset();
+                  setToDelete(g);
+                }}
+                aria-label="Borrar"
+                className="text-muted hover:text-danger"
+              >
+                <Trash2 size={16} />
+              </button>
+            </div>
+          ))
+        ) : (
+          <EmptyState title="Sin grupos" description="Creá grupos para las tablas de reportes." />
+        )}
+      </Card>
+
+      <GroupForm
+        open={form.open}
+        catalog={catalog}
+        group={form.item}
+        onClose={() => setForm({ open: false, item: null })}
+      />
+
+      <ConfirmDialog
+        open={toDelete !== null}
+        title="Borrar grupo"
+        message={`¿Borrar el grupo "${toDelete?.name}"? No afecta los gastos.`}
+        loading={remove.isPending}
+        error={deleteError}
+        onClose={() => setToDelete(null)}
+        onConfirm={() =>
+          toDelete && remove.mutate(toDelete.id, { onSuccess: () => setToDelete(null) })
+        }
+      />
+    </section>
   );
 }
 

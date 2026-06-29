@@ -7,9 +7,11 @@ import { authRoutes } from './routes/auth';
 import { catalogRoutes } from './routes/catalog';
 import { dollarSaleRoutes } from './routes/dollarSales';
 import { expenseRoutes } from './routes/expenses';
+import { groupRoutes } from './routes/groups';
 import { health } from './routes/health';
 import { incomeRoutes } from './routes/incomes';
 import { monthRoutes } from './routes/months';
+import { reportRoutes } from './routes/reports';
 import { summaryRoutes } from './routes/summary';
 import { createServices } from './services';
 import type { AppEnv } from './types';
@@ -43,7 +45,9 @@ export function createApp(): Hono<AppEnv> {
   api.route('/', incomeRoutes(services)); // /months/:ym/incomes, /incomes/:id
   api.route('/', dollarSaleRoutes(services)); // /months/:ym/dollar-sales, /dollar-sales/:id
   api.route('/', summaryRoutes(services)); // /months/:ym/summary
-  // Próximas fases: '/reports', '/groups', ...
+  api.route('/', groupRoutes(services)); // /groups (CRUD)
+  api.route('/', reportRoutes(services)); // /months/:ym/by-category|by-card|by-tag|groups
+  // Próximas fases: dashboard, plantillas, export, ...
 
   app.route('/api', api);
   return app;

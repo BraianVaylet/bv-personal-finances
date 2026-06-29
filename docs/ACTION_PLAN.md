@@ -13,7 +13,7 @@ aporta, una **nota didáctica**.
 - [x] **Fase 4** — Gastos (`f3e4b86`)
 - [x] **Fase 5** — Ingresos + venta USD (`03bb5c7`)
 - [x] **Fase 6** — Resumen y Resto (`d6cdca2`)
-- [ ] **Fase 7** — Reportes y grupos 🟢 (cierra el MVP)
+- [x] **Fase 7** — Reportes y grupos 🟢 (**MVP completo**)
 - [ ] **Fase 8** — Dashboard y gráficos
 - [ ] **Fase 9** — Valor agregado y robustez
 
@@ -170,7 +170,7 @@ con la planilla + mejoras pedidas). 8–9 son valor agregado.
 
 ---
 
-## ⬜ Fase 7 — Reportes y grupos (tablas 🟢) · _en curso_
+## ✅ Fase 7 — Reportes y grupos (tablas 🟢) · **COMPLETA — cierra el MVP (fases 1-7)**
 
 - **7.1 · SHARED — `groups.ts` (puro) + `GroupInput` (Zod).** Evalúa selectores →
   match de un gasto.

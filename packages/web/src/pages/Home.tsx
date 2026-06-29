@@ -1,5 +1,5 @@
 import { formatMoney } from '@bv/shared';
-import { LogOut, Receipt, Tags, Wallet } from 'lucide-react';
+import { BarChart3, LogOut, Receipt, Tags, Wallet } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../auth/useAuth';
 import { MonthSwitcher } from '../components/MonthSwitcher';
@@ -91,6 +91,16 @@ export function Home() {
           <div>
             <h2 className="font-semibold text-fg">Ingresos</h2>
             <p className="text-muted text-sm">Sueldos, otros ingresos y venta de dólares.</p>
+          </div>
+        </Card>
+      </Link>
+
+      <Link to="/reports" className="block">
+        <Card className="flex items-center gap-3 transition-colors hover:bg-surface-2">
+          <BarChart3 size={20} className="text-primary" />
+          <div>
+            <h2 className="font-semibold text-fg">Reportes</h2>
+            <p className="text-muted text-sm">Grupos 🟢, por categoría, tarjeta y tag.</p>
           </div>
         </Card>
       </Link>

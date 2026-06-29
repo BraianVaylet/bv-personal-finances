@@ -1,14 +1,35 @@
 // Lógica de seed (idempotente) separada del runner CLI para poder testearla.
 // $setOnInsert: no pisa ediciones del usuario al re-sembrar.
 import { CARD_SEED, CATEGORY_SEED, MEMBER_SEED, SUBCATEGORY_SEED } from '@bv/shared';
-import { Card, Category, Member, Subcategory } from './models';
+import { Card, Category, Group, Member, Subcategory } from './models';
 
 export interface SeedCounts {
   members: number;
   categories: number;
   subcategories: number;
   cards: number;
+  groups: number;
 }
+
+// Grupos (tablas 🟢) definidos por labels; el seed los resuelve a ids.
+const GROUP_DEFS: { name: string; emoji: string; cats?: string[]; subs?: [string, string][] }[] = [
+  { name: 'Auto', emoji: '🚘', cats: ['Auto', 'Combustible'] },
+  { name: 'Servicios', emoji: '🔌', cats: ['Luz', 'Gas', 'Internet', 'Celular'] },
+  {
+    name: 'Comida',
+    emoji: '🍽️',
+    cats: ['Comestibles', 'Carnicería', 'Panadería', 'Verdulería', 'PedidosYa', 'Compras'],
+  },
+  { name: 'Suscripciones', emoji: '📌', cats: ['Suscripciones'] },
+  {
+    name: 'Vivienda',
+    emoji: '🏠',
+    subs: [
+      ['Alquiler', 'Alquiler'],
+      ['Alquiler', 'Expensas'],
+    ],
+  },
+];
 
 /** Siembra catálogos. Asume una conexión Mongo ya abierta. */
 export async function seedCatalog(): Promise<SeedCounts> {
@@ -52,11 +73,41 @@ export async function seedCatalog(): Promise<SeedCounts> {
     ),
   );
 
-  const [members, categories, subcategories, cards] = await Promise.all([
+  // Groups (resuelve labels → ids; upsert por name)
+  const cats = await Category.find().lean();
+  const subs = await Subcategory.find().lean();
+  const catByLabel = new Map(cats.map((c) => [c.label, String(c._id)]));
+  const subByKey = new Map<string, string>();
+  for (const s of subs) {
+    const parent = cats.find((c) => String(c._id) === String(s.categoryId));
+    if (parent) subByKey.set(`${parent.label}|${s.label}`, String(s._id));
+  }
+
+  for (let i = 0; i < GROUP_DEFS.length; i++) {
+    const def = GROUP_DEFS[i];
+    if (!def) continue;
+    const selectors: { type: string; refId: string | null; value: string | null }[] = [];
+    for (const cat of def.cats ?? []) {
+      const refId = catByLabel.get(cat);
+      if (refId) selectors.push({ type: 'category', refId, value: null });
+    }
+    for (const [catLabel, subLabel] of def.subs ?? []) {
+      const refId = subByKey.get(`${catLabel}|${subLabel}`);
+      if (refId) selectors.push({ type: 'subcategory', refId, value: null });
+    }
+    await Group.updateOne(
+      { name: def.name },
+      { $setOnInsert: { name: def.name, emoji: def.emoji, selectors, sort: i } },
+      { upsert: true },
+    );
+  }
+
+  const [members, categories, subcategories, cards, groups] = await Promise.all([
     Member.countDocuments(),
     Category.countDocuments(),
     Subcategory.countDocuments(),
     Card.countDocuments(),
+    Group.countDocuments(),
   ]);
-  return { members, categories, subcategories, cards };
+  return { members, categories, subcategories, cards, groups };
 }

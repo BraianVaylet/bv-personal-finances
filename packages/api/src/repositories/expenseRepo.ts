@@ -1,4 +1,5 @@
-import type { Expense } from '@bv/shared';
+import type { CardTotal, CategoryTotal, Expense, GroupSelector, TagTotal } from '@bv/shared';
+import mongoose from 'mongoose';
 import { Expense as ExpenseModel } from '../db/models';
 
 // biome-ignore lint/suspicious/noExplicitAny: docs lean de Mongoose
@@ -81,7 +82,94 @@ export function createExpenseRepo() {
       }
       return out;
     },
+
+    /** Totales por categoría (ARS/USD). */
+    async totalsByCategory(yearMonth: string): Promise<CategoryTotal[]> {
+      const rows = await ExpenseModel.aggregate([
+        { $match: { yearMonth } },
+        {
+          $group: {
+            _id: { categoryId: '$categoryId', currency: '$currency' },
+            total: { $sum: '$amount' },
+          },
+        },
+      ]);
+      return reshape(rows, (r) => String(r._id.categoryId)).map(([categoryId, t]) => ({
+        categoryId,
+        ...t,
+      }));
+    },
+
+    /** Totales por tarjeta (solo gastos con tarjeta). */
+    async totalsByCard(yearMonth: string): Promise<CardTotal[]> {
+      const rows = await ExpenseModel.aggregate([
+        { $match: { yearMonth, cardId: { $ne: null } } },
+        {
+          $group: {
+            _id: { cardId: '$cardId', currency: '$currency' },
+            total: { $sum: '$amount' },
+          },
+        },
+      ]);
+      return reshape(rows, (r) => String(r._id.cardId)).map(([cardId, t]) => ({ cardId, ...t }));
+    },
+
+    /** Totales por tag (Filtros). */
+    async totalsByTag(yearMonth: string): Promise<TagTotal[]> {
+      const rows = await ExpenseModel.aggregate([
+        { $match: { yearMonth, tag: { $ne: null } } },
+        { $group: { _id: { tag: '$tag', currency: '$currency' }, total: { $sum: '$amount' } } },
+      ]);
+      return reshape(rows, (r) => String(r._id.tag)).map(([tag, t]) => ({ tag, ...t }));
+    },
+
+    /** Suma de un grupo (selectores → $or) por moneda. */
+    async sumByGroup(
+      yearMonth: string,
+      selectors: GroupSelector[],
+    ): Promise<{ ars: number; usd: number }> {
+      const or = selectorsToOr(selectors);
+      if (or.length === 0) return { ars: 0, usd: 0 };
+      const rows = await ExpenseModel.aggregate([
+        { $match: { yearMonth, $or: or } },
+        { $group: { _id: '$currency', total: { $sum: '$amount' } } },
+      ]);
+      let ars = 0;
+      let usd = 0;
+      for (const r of rows) {
+        if (r._id === 'ARS') ars = r.total;
+        else if (r._id === 'USD') usd = r.total;
+      }
+      return { ars, usd };
+    },
   };
+}
+
+/** Agrupa filas {_id:{...,currency}, total} en Map clave → {ars,usd}. */
+// biome-ignore lint/suspicious/noExplicitAny: filas de aggregation
+function reshape(rows: any[], keyOf: (r: any) => string): [string, { ars: number; usd: number }][] {
+  const map = new Map<string, { ars: number; usd: number }>();
+  for (const r of rows) {
+    const key = keyOf(r);
+    const acc = map.get(key) ?? { ars: 0, usd: 0 };
+    if (r._id.currency === 'USD') acc.usd += r.total;
+    else acc.ars += r.total;
+    map.set(key, acc);
+  }
+  return [...map.entries()];
+}
+
+function selectorsToOr(selectors: GroupSelector[]): Record<string, unknown>[] {
+  const or: Record<string, unknown>[] = [];
+  for (const s of selectors) {
+    if (s.type === 'tag') {
+      if (s.value) or.push({ tag: s.value });
+    } else if (s.refId && mongoose.isValidObjectId(s.refId)) {
+      const oid = new mongoose.Types.ObjectId(s.refId);
+      or.push(s.type === 'category' ? { categoryId: oid } : { subcategoryId: oid });
+    }
+  }
+  return or;
 }
 
 export type ExpenseRepo = ReturnType<typeof createExpenseRepo>;

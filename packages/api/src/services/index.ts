@@ -7,6 +7,7 @@ import {
 } from '../repositories/catalogRepos';
 import { createDollarSaleRepo } from '../repositories/dollarSaleRepo';
 import { createExpenseRepo } from '../repositories/expenseRepo';
+import { createGroupRepo } from '../repositories/groupRepo';
 import { createIncomeRepo } from '../repositories/incomeRepo';
 import { createMonthRepo } from '../repositories/monthRepo';
 import { type SessionRepo, createSessionRepo } from '../repositories/sessionRepo';
@@ -16,8 +17,10 @@ import { type AuthService, createAuthService } from './authService';
 import { type CatalogService, createCatalogService } from './catalogService';
 import { type DollarSaleService, createDollarSaleService } from './dollarSaleService';
 import { type ExpenseService, createExpenseService } from './expenseService';
+import { type GroupService, createGroupService } from './groupService';
 import { type IncomeService, createIncomeService } from './incomeService';
 import { type MonthService, createMonthService } from './monthService';
+import { type ReportService, createReportService } from './reportService';
 import { type SummaryService, createSummaryService } from './summaryService';
 
 export interface Services {
@@ -28,6 +31,8 @@ export interface Services {
   incomes: IncomeService;
   dollarSales: DollarSaleService;
   summary: SummaryService;
+  groups: GroupService;
+  reports: ReportService;
   sessions: SessionRepo;
 }
 
@@ -53,10 +58,24 @@ export function createServices(): Services {
   const incomeRepo = createIncomeRepo();
   const expenseRepo = createExpenseRepo();
   const dollarSaleRepo = createDollarSaleRepo();
+  const groupRepo = createGroupRepo();
   const months = createMonthService(monthRepo, incomeRepo);
   const expenses = createExpenseService(expenseRepo, monthRepo);
   const incomes = createIncomeService(incomeRepo, monthRepo);
   const dollarSales = createDollarSaleService(dollarSaleRepo, monthRepo);
   const summary = createSummaryService(expenseRepo, incomeRepo, dollarSaleRepo, monthRepo);
-  return { auth, catalog, months, expenses, incomes, dollarSales, summary, sessions };
+  const groups = createGroupService(groupRepo);
+  const reports = createReportService(expenseRepo, groupRepo);
+  return {
+    auth,
+    catalog,
+    months,
+    expenses,
+    incomes,
+    dollarSales,
+    summary,
+    groups,
+    reports,
+    sessions,
+  };
 }

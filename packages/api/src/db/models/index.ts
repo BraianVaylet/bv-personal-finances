@@ -2,6 +2,7 @@ import { Card } from './Card';
 import { Category } from './Category';
 import { DollarSale } from './DollarSale';
 import { Expense } from './Expense';
+import { Group } from './Group';
 import { Income } from './Income';
 import { Member } from './Member';
 import { Month } from './Month';
@@ -9,7 +10,19 @@ import { Session } from './Session';
 import { Subcategory } from './Subcategory';
 import { User } from './User';
 
-export { User, Session, Category, Subcategory, Card, Member, Month, Income, Expense, DollarSale };
+export {
+  User,
+  Session,
+  Category,
+  Subcategory,
+  Card,
+  Member,
+  Month,
+  Income,
+  Expense,
+  DollarSale,
+  Group,
+};
 
 /** Sincroniza índices (unique, TTL de sesiones, etc.). Llamar tras conectar. */
 export async function ensureIndexes(): Promise<void> {
@@ -24,5 +37,6 @@ export async function ensureIndexes(): Promise<void> {
     Income.init(),
     Expense.init(),
     DollarSale.init(),
+    Group.init(),
   ]);
 }
