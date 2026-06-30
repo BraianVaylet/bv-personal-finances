@@ -37,6 +37,7 @@ Leer en este orden:
 5. [docs/DESIGN.md](docs/DESIGN.md) — sistema de diseño reutilizado + componentes propios de finanzas.
 6. [docs/SECURITY.md](docs/SECURITY.md) — registro por token, sesión, CSRF, secretos, backups.
 7. [docs/ACTION_PLAN.md](docs/ACTION_PLAN.md) — **tareas chicas de FE y BE**, por fases, para construir de a partes.
+8. [docs/DEPLOY.md](docs/DEPLOY.md) — **paso a paso para desplegar en Railway** (Mongo Atlas + variables + seed).
 
 ## Estado
 
