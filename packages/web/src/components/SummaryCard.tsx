@@ -12,7 +12,8 @@ function Amount({ ars, usd }: { ars: number; usd: number }) {
   );
 }
 
-/** Tabla Resumen: Ingresos / Gastos / Resto (auto), columnas ARS y USD. */
+/** Tabla Resumen: Ingresos / Gastos / Resto (auto), columnas ARS y USD.
+ * La tarjeta de crédito se muestra aparte (se paga el mes siguiente). */
 export function SummaryCard({ summary }: { summary: Summary }) {
   const restoArsPos = summary.restoAuto.ars >= 0;
   const restoUsdPos = summary.restoAuto.usd >= 0;
@@ -38,6 +39,11 @@ export function SummaryCard({ summary }: { summary: Summary }) {
               className={cn('font-semibold', restoUsdPos ? 'text-ok' : 'text-danger')}
             />
           </div>
+        </Row>
+      </div>
+      <div className="border-border border-t pt-3">
+        <Row label="Tarjeta (a pagar próx. mes)">
+          <Amount ars={summary.tarjeta.ars} usd={summary.tarjeta.usd} />
         </Row>
       </div>
     </Card>

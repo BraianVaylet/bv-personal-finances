@@ -195,7 +195,8 @@ export interface MoneyPair {
 
 export interface Summary {
   ingresos: MoneyPair;
-  gastos: MoneyPair;
+  gastos: MoneyPair; // gastos del mes SIN tarjeta de crédito (se pagan ahora)
+  tarjeta: MoneyPair; // gastos con tarjeta de crédito (se pagan el mes siguiente)
   restoAuto: MoneyPair;
   restoManual: MoneyPair;
 }

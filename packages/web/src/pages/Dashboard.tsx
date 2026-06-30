@@ -89,6 +89,12 @@ export function Dashboard() {
                 {formatMoney(summary.restoAuto.ars, 'ARS')}
               </span>
             </StatTile>
+            <StatTile
+              label="Tarjeta (próx. mes)"
+              sub={<MoneyText amount={summary.tarjeta.usd} currency="USD" />}
+            >
+              <MoneyText amount={summary.tarjeta.ars} currency="ARS" />
+            </StatTile>
           </div>
 
           <section className="space-y-2">

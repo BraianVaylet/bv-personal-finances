@@ -88,6 +88,34 @@ export function createExpenseRepo() {
       return out;
     },
 
+    /** Suma del mes separando tarjeta de crédito (cardKeys) del resto, por moneda. */
+    async sumByCurrencyAndCard(
+      yearMonth: string,
+      cardKeys: string[],
+    ): Promise<{ nonCardArs: number; nonCardUsd: number; cardArs: number; cardUsd: number }> {
+      const rows = await ExpenseModel.aggregate([
+        { $match: { yearMonth } },
+        {
+          $group: {
+            _id: '$currency',
+            card: { $sum: { $cond: [{ $in: ['$paymentMethod', cardKeys] }, '$amount', 0] } },
+            nonCard: { $sum: { $cond: [{ $in: ['$paymentMethod', cardKeys] }, 0, '$amount'] } },
+          },
+        },
+      ]);
+      const out = { nonCardArs: 0, nonCardUsd: 0, cardArs: 0, cardUsd: 0 };
+      for (const r of rows) {
+        if (r._id === 'ARS') {
+          out.nonCardArs = r.nonCard;
+          out.cardArs = r.card;
+        } else if (r._id === 'USD') {
+          out.nonCardUsd = r.nonCard;
+          out.cardUsd = r.card;
+        }
+      }
+      return out;
+    },
+
     /** Totales por categoría (ARS/USD). */
     async totalsByCategory(yearMonth: string): Promise<CategoryTotal[]> {
       const rows = await ExpenseModel.aggregate([

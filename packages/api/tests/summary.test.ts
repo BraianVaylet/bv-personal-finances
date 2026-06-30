@@ -2,7 +2,8 @@ import { MongoMemoryServer } from 'mongodb-memory-server';
 import mongoose from 'mongoose';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { connectDb, disconnectDb } from '../src/db/connection';
-import { DollarSale, Expense, Income, Month, ensureIndexes } from '../src/db/models';
+import { DollarSale, Expense, Income, Month, PaymentMethod, ensureIndexes } from '../src/db/models';
+import { createPaymentMethodRepo } from '../src/repositories/catalogRepos';
 import { createDollarSaleRepo } from '../src/repositories/dollarSaleRepo';
 import { createExpenseRepo } from '../src/repositories/expenseRepo';
 import { createIncomeRepo } from '../src/repositories/incomeRepo';
@@ -29,6 +30,7 @@ beforeEach(async () => {
     Income.deleteMany({}),
     Expense.deleteMany({}),
     DollarSale.deleteMany({}),
+    PaymentMethod.deleteMany({}),
   ]);
 });
 
@@ -37,12 +39,20 @@ function build() {
   const incomeRepo = createIncomeRepo();
   const expenseRepo = createExpenseRepo();
   const dollarSaleRepo = createDollarSaleRepo();
+  const paymentMethodRepo = createPaymentMethodRepo();
   return {
     monthRepo,
     incomeRepo,
     expenseRepo,
     dollarSaleRepo,
-    service: createSummaryService(expenseRepo, incomeRepo, dollarSaleRepo, monthRepo),
+    paymentMethodRepo,
+    service: createSummaryService(
+      expenseRepo,
+      incomeRepo,
+      dollarSaleRepo,
+      monthRepo,
+      paymentMethodRepo,
+    ),
   };
 }
 
@@ -52,10 +62,13 @@ describe('summaryService', () => {
     await expect(service.get('2026-06')).rejects.toMatchObject({ code: 'NOT_FOUND' });
   });
 
-  it('combina ingresos, gastos y venta de dólares por moneda', async () => {
-    const { monthRepo, incomeRepo, expenseRepo, dollarSaleRepo, service } = build();
+  it('excluye la tarjeta de crédito del resumen y la reporta aparte', async () => {
+    const { monthRepo, incomeRepo, expenseRepo, dollarSaleRepo, paymentMethodRepo, service } =
+      build();
     await monthRepo.create({ yearMonth: '2026-06' });
     await monthRepo.update('2026-06', { restoManualArs: 50000, restoManualUsd: 0 });
+    await paymentMethodRepo.create({ key: 'efectivo', label: 'Efectivo', requiresCard: false });
+    await paymentMethodRepo.create({ key: 'credito', label: 'Crédito', requiresCard: true });
 
     await incomeRepo.create({
       yearMonth: '2026-06',
@@ -92,8 +105,9 @@ describe('summaryService', () => {
 
     const s = await service.get('2026-06');
     expect(s.ingresos).toEqual({ ars: 1700000, usd: 120000 });
-    expect(s.gastos).toEqual({ ars: 300000, usd: 50000 });
-    expect(s.restoAuto).toEqual({ ars: 1400000, usd: 70000 });
+    expect(s.gastos).toEqual({ ars: 300000, usd: 10000 });
+    expect(s.tarjeta).toEqual({ ars: 0, usd: 40000 });
+    expect(s.restoAuto).toEqual({ ars: 1400000, usd: 110000 });
     expect(s.restoManual).toEqual({ ars: 50000, usd: 0 });
   });
 });

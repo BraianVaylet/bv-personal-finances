@@ -118,6 +118,7 @@ export async function seedCatalog(): Promise<SeedCounts> {
           $setOnInsert: {
             key: m.key,
             label: m.label,
+            emoji: m.emoji,
             requiresCard: m.requiresCard,
             sort: i,
             archivedAt: null,

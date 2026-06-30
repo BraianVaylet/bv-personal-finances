@@ -21,14 +21,15 @@ export const PAYMENT_METHOD_LABELS: Record<string, string> = {
 export interface PaymentMethodSeed {
   key: string;
   label: string;
+  emoji: string;
   requiresCard: boolean;
 }
 export const PAYMENT_METHOD_SEED: readonly PaymentMethodSeed[] = [
-  { key: 'efectivo', label: 'Efectivo 💵', requiresCard: false },
-  { key: 'debito', label: 'Débito 💳', requiresCard: false },
-  { key: 'mercadopago', label: 'Mercado Pago 📱', requiresCard: false },
-  { key: 'lemon', label: 'Lemon 🍋', requiresCard: false },
-  { key: 'credito', label: 'Crédito 💳', requiresCard: true },
+  { key: 'efectivo', label: 'Efectivo', emoji: '💵', requiresCard: false },
+  { key: 'debito', label: 'Débito', emoji: '💳', requiresCard: false },
+  { key: 'mercadopago', label: 'Mercado Pago', emoji: '📱', requiresCard: false },
+  { key: 'lemon', label: 'Lemon', emoji: '🍋', requiresCard: false },
+  { key: 'credito', label: 'Crédito', emoji: '💳', requiresCard: true },
 ];
 
 // ── Seeds (db/seed.ts los carga de forma idempotente) ──────────────────────
@@ -92,6 +93,10 @@ export const CATEGORY_SEED: readonly CategorySeed[] = [
   { label: 'Vacaciones', emoji: '🏖️' },
   { label: 'Verdulería', emoji: '🍅' },
   { label: 'Viajes aéreos', emoji: '✈️' },
+  // Pago de resúmenes de tarjeta del mes anterior (se cargan como gasto).
+  { label: 'Tarjeta Crédito VISA', emoji: '💳' },
+  { label: 'Tarjeta Crédito MASTERCARD', emoji: '💳' },
+  { label: 'Tarjeta Crédito MELI', emoji: '💳' },
 ];
 
 export interface SubcategorySeed {

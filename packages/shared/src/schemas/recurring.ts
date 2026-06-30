@@ -15,7 +15,7 @@ export const recurringCreateSchema = z
     paidBy: z.string().trim().min(1, 'Indicá quién paga.'),
     paymentMethod,
     cardId: id.optional(),
-    tag: z.string().trim().max(40).optional(),
+    tag: z.string().trim().max(40).regex(/^\S*$/, 'El tag no puede tener espacios.').optional(),
     active: z.boolean().optional(),
   })
   .strict();
@@ -30,7 +30,13 @@ export const recurringUpdateSchema = z
     paidBy: z.string().trim().min(1).optional(),
     paymentMethod: paymentMethod.optional(),
     cardId: id.nullable().optional(),
-    tag: z.string().trim().max(40).nullable().optional(),
+    tag: z
+      .string()
+      .trim()
+      .max(40)
+      .regex(/^\S*$/, 'El tag no puede tener espacios.')
+      .nullable()
+      .optional(),
     active: z.boolean().optional(),
   })
   .strict();

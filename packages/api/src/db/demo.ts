@@ -123,6 +123,8 @@ async function main(): Promise<void> {
       day: 22,
     },
     { cat: 'Combustible', amount: 25000, method: 'lemon', day: 25 },
+    // Pago del resumen de tarjeta del mes anterior (cuenta en el resumen, débito).
+    { cat: 'Tarjeta Crédito VISA', amount: 95000, method: 'debito', day: 10, desc: 'Resumen Visa' },
   ]);
   // Asigna tarjeta a los gastos de crédito de junio (Visa por defecto).
   const { Card } = await import('./models');

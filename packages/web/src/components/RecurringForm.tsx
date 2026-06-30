@@ -161,6 +161,7 @@ export function RecurringForm({ open, catalog, item, onClose }: RecurringFormPro
             >
               {catalog.paymentMethods.map((m) => (
                 <option key={m.key} value={m.key}>
+                  {m.emoji ? `${m.emoji} ` : ''}
                   {m.label}
                 </option>
               ))}

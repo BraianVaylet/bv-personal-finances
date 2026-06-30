@@ -60,7 +60,7 @@ export function GroupForm({ open, catalog, group, onClose }: GroupFormProps) {
       ...[...subs].map((refId) => ({ type: 'subcategory' as const, refId })),
       ...tags
         .split(',')
-        .map((t) => t.trim())
+        .map((t) => t.replace(/\s/g, ''))
         .filter(Boolean)
         .map((value) => ({ type: 'tag' as const, value })),
     ];

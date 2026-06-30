@@ -51,12 +51,13 @@ export function createServices(): Services {
     loginMaxAttempts: env.LOGIN_MAX_ATTEMPTS,
     loginLockMinutes: env.LOGIN_LOCK_MINUTES,
   });
+  const paymentMethodRepo = createPaymentMethodRepo();
   const catalog = createCatalogService({
     categories: createCategoryRepo(),
     subcategories: createSubcategoryRepo(),
     cards: createCardRepo(),
     members: createMemberRepo(),
-    paymentMethods: createPaymentMethodRepo(),
+    paymentMethods: paymentMethodRepo,
     usage: createUsageRepo(),
   });
   const monthRepo = createMonthRepo();
@@ -69,7 +70,13 @@ export function createServices(): Services {
   const expenses = createExpenseService(expenseRepo, monthRepo);
   const incomes = createIncomeService(incomeRepo, monthRepo);
   const dollarSales = createDollarSaleService(dollarSaleRepo, monthRepo);
-  const summary = createSummaryService(expenseRepo, incomeRepo, dollarSaleRepo, monthRepo);
+  const summary = createSummaryService(
+    expenseRepo,
+    incomeRepo,
+    dollarSaleRepo,
+    monthRepo,
+    paymentMethodRepo,
+  );
   const groups = createGroupService(groupRepo);
   const reports = createReportService(expenseRepo, groupRepo, incomeRepo, dollarSaleRepo);
   return {

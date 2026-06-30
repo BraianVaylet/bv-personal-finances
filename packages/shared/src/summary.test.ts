@@ -24,6 +24,21 @@ describe('computeSummary', () => {
     expect(s.restoAuto).toEqual({ ars: 200000, usd: 80000 });
   });
 
+  it('los gastos con tarjeta van a "tarjeta", no a gastos ni al resto', () => {
+    const s = computeSummary({
+      ...base,
+      incomes: [{ amountArs: 500000, amountUsd: 0 }],
+      expenses: [
+        { amount: 100000, currency: 'ARS' },
+        { amount: 80000, currency: 'ARS', isCard: true },
+        { amount: 30000, currency: 'USD', isCard: true },
+      ],
+    });
+    expect(s.gastos).toEqual({ ars: 100000, usd: 0 });
+    expect(s.tarjeta).toEqual({ ars: 80000, usd: 30000 });
+    expect(s.restoAuto.ars).toBe(400000); // 500000 - 100000 (la tarjeta no resta)
+  });
+
   it('venta de dólares suma a ingresos ARS y a gastos USD', () => {
     const s = computeSummary({
       ...base,

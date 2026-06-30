@@ -198,6 +198,7 @@ export function ExpenseForm({ open, yearMonth, catalog, expense, onClose }: Expe
             >
               {catalog.paymentMethods.map((m) => (
                 <option key={m.key} value={m.key}>
+                  {m.emoji ? `${m.emoji} ` : ''}
                   {m.label}
                 </option>
               ))}
@@ -241,8 +242,12 @@ export function ExpenseForm({ open, yearMonth, catalog, expense, onClose }: Expe
 
         <div className="flex gap-3">
           <div className="flex-1">
-            <Label htmlFor="e-tag">Tag (opcional)</Label>
-            <Input id="e-tag" value={tag} onChange={(e) => setTag(e.target.value)} />
+            <Label htmlFor="e-tag">Tag (opcional, sin espacios)</Label>
+            <Input
+              id="e-tag"
+              value={tag}
+              onChange={(e) => setTag(e.target.value.replace(/\s/g, ''))}
+            />
           </div>
         </div>
 

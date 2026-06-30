@@ -283,7 +283,7 @@ function Row({
 }) {
   return (
     <div className="flex items-center gap-3 border-border border-b py-2 last:border-0">
-      <span className="text-lg">{emoji ?? '•'}</span>
+      <span className="text-lg">{emoji ?? ''}</span>
       <span className={cn('flex-1 text-fg', archived && 'text-dim line-through')}>{label}</span>
       {archived && <span className="text-dim text-xs">archivada</span>}
       <button

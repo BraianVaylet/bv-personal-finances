@@ -7,7 +7,7 @@ const paymentMethod = z.string().trim().min(1, 'Elegí un medio de pago.');
 const id = z.string().trim().min(1, 'Id requerido.');
 const date = z.number().int().positive();
 const description = z.string().trim().max(200);
-const tag = z.string().trim().max(40);
+const tag = z.string().trim().max(40).regex(/^\S*$/, 'El tag no puede tener espacios.');
 
 export const expenseCreateSchema = z
   .object({
