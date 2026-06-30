@@ -1,5 +1,6 @@
 import { type Expense, formatYearMonth } from '@bv/shared';
-import { ArrowLeft, Download, Plus, Search } from 'lucide-react';
+import { useQueryClient } from '@tanstack/react-query';
+import { ArrowLeft, Download, Plus, RefreshCw, Search } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ExpenseForm } from '../components/ExpenseForm';
@@ -16,7 +17,15 @@ export function Expenses() {
   const monthExists = !!currentMonth;
   const monthClosed = currentMonth?.status === 'closed';
   const { data: catalog } = useCatalog();
-  const { data: expenses, isLoading } = useExpenses(month, monthExists);
+  const { data: expenses, isLoading, isFetching } = useExpenses(month, monthExists);
+  const qc = useQueryClient();
+
+  function refresh() {
+    qc.invalidateQueries({ queryKey: ['expenses', month] });
+    qc.invalidateQueries({ queryKey: ['summary', month] });
+    qc.invalidateQueries({ queryKey: ['reports', month] });
+    qc.invalidateQueries({ queryKey: ['months'] });
+  }
 
   const [catFilter, setCatFilter] = useState('');
   const [q, setQ] = useState('');
@@ -63,13 +72,24 @@ export function Expenses() {
           <p className="text-dim text-xs capitalize">{formatYearMonth(month)}</p>
         </div>
         {monthExists && (
-          <a
-            href={`/api/months/${month}/export.csv`}
-            aria-label="Exportar CSV"
-            className="text-muted hover:text-fg"
-          >
-            <Download size={20} />
-          </a>
+          <>
+            <button
+              type="button"
+              onClick={refresh}
+              disabled={isFetching}
+              aria-label="Refrescar"
+              className="text-muted hover:text-fg disabled:opacity-50"
+            >
+              <RefreshCw size={20} className={isFetching ? 'animate-spin' : ''} />
+            </button>
+            <a
+              href={`/api/months/${month}/export.csv`}
+              aria-label="Exportar CSV"
+              className="text-muted hover:text-fg"
+            >
+              <Download size={20} />
+            </a>
+          </>
         )}
       </header>
 
