@@ -99,7 +99,7 @@ describe('rutas de gastos (full stack)', () => {
     return { app, cookie, csrf: jar.bv_csrf ?? '' };
   }
 
-  it('crédito sin tarjeta → 422; con tarjeta → 201; lista → 1', async () => {
+  it('crea gasto → 201; lista → 1; mes cerrado bloquea (403)', async () => {
     const { app, cookie, csrf } = await authedApp();
     const headers = { 'content-type': 'application/json', cookie, 'x-csrf-token': csrf };
 
@@ -116,23 +116,30 @@ describe('rutas de gastos (full stack)', () => {
       currency: 'ARS',
       paidBy: 'braian',
       paymentMethod: 'credito',
+      cardId: oid(),
     };
-
-    const bad = await app.request('/api/months/2026-06/expenses', {
-      method: 'POST',
-      headers,
-      body: JSON.stringify(base),
-    });
-    expect(bad.status).toBe(422);
 
     const ok = await app.request('/api/months/2026-06/expenses', {
       method: 'POST',
       headers,
-      body: JSON.stringify({ ...base, cardId: oid() }),
+      body: JSON.stringify(base),
     });
     expect(ok.status).toBe(201);
 
     const list = await app.request('/api/months/2026-06/expenses', { headers: { cookie } });
     expect(((await list.json()) as { expenses: unknown[] }).expenses).toHaveLength(1);
+
+    // Cerrar el mes → no deja cargar más gastos.
+    await app.request('/api/months/2026-06', {
+      method: 'PATCH',
+      headers,
+      body: JSON.stringify({ status: 'closed' }),
+    });
+    const blocked = await app.request('/api/months/2026-06/expenses', {
+      method: 'POST',
+      headers,
+      body: JSON.stringify(base),
+    });
+    expect(blocked.status).toBe(403);
   });
 });

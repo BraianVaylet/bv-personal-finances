@@ -1,7 +1,8 @@
-import { type Income, type IncomeType, type Member, fromMinor, toMinor } from '@bv/shared';
+import { type Income, type IncomeType, type Member, toMinor } from '@bv/shared';
 import { type FormEvent, useEffect, useState } from 'react';
 import { useIncomeMutations } from '../hooks/useIncomes';
 import { ApiError } from '../lib/apiClient';
+import { AmountInput, minorToInput } from './AmountInput';
 import { Button, FieldError, Input, Label, Modal } from './ui';
 
 const SELECT_CLS =
@@ -31,8 +32,8 @@ export function IncomeForm({ open, yearMonth, type, members, income, onClose }: 
     setError(undefined);
     setMember(income?.member ?? members[0]?.key ?? '');
     setDescription(income?.description ?? '');
-    setArs(income ? String(fromMinor(income.amountArs)) : '');
-    setUsd(income ? String(fromMinor(income.amountUsd)) : '');
+    setArs(income ? minorToInput(income.amountArs) : '');
+    setUsd(income ? minorToInput(income.amountUsd) : '');
   }, [open, income, members]);
 
   const apiError =
@@ -119,23 +120,11 @@ export function IncomeForm({ open, yearMonth, type, members, income, onClose }: 
         <div className="flex gap-3">
           <div className="flex-1">
             <Label htmlFor="i-ars">ARS</Label>
-            <Input
-              id="i-ars"
-              inputMode="decimal"
-              placeholder="0,00"
-              value={ars}
-              onChange={(e) => setArs(e.target.value)}
-            />
+            <AmountInput id="i-ars" value={ars} onChange={setArs} />
           </div>
           <div className="flex-1">
             <Label htmlFor="i-usd">USD</Label>
-            <Input
-              id="i-usd"
-              inputMode="decimal"
-              placeholder="0,00"
-              value={usd}
-              onChange={(e) => setUsd(e.target.value)}
-            />
+            <AmountInput id="i-usd" value={usd} onChange={setUsd} />
           </div>
         </div>
 

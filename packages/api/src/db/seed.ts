@@ -9,7 +9,7 @@ async function main(): Promise<void> {
   await ensureIndexes();
   const counts = await seedCatalog();
   console.log(
-    `Seed OK → members:${counts.members} categories:${counts.categories} subcategories:${counts.subcategories} cards:${counts.cards} groups:${counts.groups}`,
+    `Seed OK → members:${counts.members} categories:${counts.categories} subcategories:${counts.subcategories} cards:${counts.cards} groups:${counts.groups} paymentMethods:${counts.paymentMethods}`,
   );
   await disconnectDb();
 }

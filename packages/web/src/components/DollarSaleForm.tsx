@@ -1,7 +1,8 @@
-import { type DollarSale, currentYearMonth, fromMinor, toMinor } from '@bv/shared';
+import { type DollarSale, currentYearMonth, toMinor } from '@bv/shared';
 import { type FormEvent, useEffect, useState } from 'react';
 import { useDollarSaleMutations } from '../hooks/useDollarSales';
 import { ApiError } from '../lib/apiClient';
+import { AmountInput, minorToInput } from './AmountInput';
 import { Button, FieldError, Input, Label, Modal } from './ui';
 
 const pad = (n: number) => String(n).padStart(2, '0');
@@ -38,8 +39,8 @@ export function DollarSaleForm({ open, yearMonth, sale, onClose }: DollarSaleFor
           ? epochToInput(Date.now())
           : `${yearMonth}-01`,
     );
-    setUsd(sale ? String(fromMinor(sale.usdAmount)) : '');
-    setArs(sale ? String(fromMinor(sale.arsObtained)) : '');
+    setUsd(sale ? minorToInput(sale.usdAmount) : '');
+    setArs(sale ? minorToInput(sale.arsObtained) : '');
     setNote(sale?.note ?? '');
   }, [open, sale, yearMonth]);
 
@@ -102,23 +103,11 @@ export function DollarSaleForm({ open, yearMonth, sale, onClose }: DollarSaleFor
         <div className="flex gap-3">
           <div className="flex-1">
             <Label htmlFor="d-usd">USD vendidos</Label>
-            <Input
-              id="d-usd"
-              inputMode="decimal"
-              placeholder="0,00"
-              value={usd}
-              onChange={(e) => setUsd(e.target.value)}
-            />
+            <AmountInput id="d-usd" value={usd} onChange={setUsd} />
           </div>
           <div className="flex-1">
             <Label htmlFor="d-ars">ARS obtenidos</Label>
-            <Input
-              id="d-ars"
-              inputMode="decimal"
-              placeholder="0,00"
-              value={ars}
-              onChange={(e) => setArs(e.target.value)}
-            />
+            <AmountInput id="d-ars" value={ars} onChange={setArs} />
           </div>
         </div>
         <p className="text-dim text-xs">

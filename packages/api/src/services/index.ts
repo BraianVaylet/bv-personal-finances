@@ -3,6 +3,7 @@ import {
   createCardRepo,
   createCategoryRepo,
   createMemberRepo,
+  createPaymentMethodRepo,
   createSubcategoryRepo,
 } from '../repositories/catalogRepos';
 import { createDollarSaleRepo } from '../repositories/dollarSaleRepo';
@@ -55,6 +56,7 @@ export function createServices(): Services {
     subcategories: createSubcategoryRepo(),
     cards: createCardRepo(),
     members: createMemberRepo(),
+    paymentMethods: createPaymentMethodRepo(),
     usage: createUsageRepo(),
   });
   const monthRepo = createMonthRepo();

@@ -1,7 +1,13 @@
 // Lógica de seed (idempotente) separada del runner CLI para poder testearla.
 // $setOnInsert: no pisa ediciones del usuario al re-sembrar.
-import { CARD_SEED, CATEGORY_SEED, MEMBER_SEED, SUBCATEGORY_SEED } from '@bv/shared';
-import { Card, Category, Group, Member, Subcategory } from './models';
+import {
+  CARD_SEED,
+  CATEGORY_SEED,
+  MEMBER_SEED,
+  PAYMENT_METHOD_SEED,
+  SUBCATEGORY_SEED,
+} from '@bv/shared';
+import { Card, Category, Group, Member, PaymentMethod, Subcategory } from './models';
 
 export interface SeedCounts {
   members: number;
@@ -9,6 +15,7 @@ export interface SeedCounts {
   subcategories: number;
   cards: number;
   groups: number;
+  paymentMethods: number;
 }
 
 // Grupos (tablas 🟢) definidos por labels; el seed los resuelve a ids.
@@ -102,12 +109,32 @@ export async function seedCatalog(): Promise<SeedCounts> {
     );
   }
 
-  const [members, categories, subcategories, cards, groups] = await Promise.all([
+  // Payment methods
+  await Promise.all(
+    PAYMENT_METHOD_SEED.map((m, i) =>
+      PaymentMethod.updateOne(
+        { key: m.key },
+        {
+          $setOnInsert: {
+            key: m.key,
+            label: m.label,
+            requiresCard: m.requiresCard,
+            sort: i,
+            archivedAt: null,
+          },
+        },
+        { upsert: true },
+      ),
+    ),
+  );
+
+  const [members, categories, subcategories, cards, groups, paymentMethods] = await Promise.all([
     Member.countDocuments(),
     Category.countDocuments(),
     Subcategory.countDocuments(),
     Card.countDocuments(),
     Group.countDocuments(),
+    PaymentMethod.countDocuments(),
   ]);
-  return { members, categories, subcategories, cards, groups };
+  return { members, categories, subcategories, cards, groups, paymentMethods };
 }

@@ -5,6 +5,8 @@ import type {
   CategoryCreateInput,
   CategoryUpdateInput,
   MemberUpdateInput,
+  PaymentMethodCreateInput,
+  PaymentMethodUpdateInput,
   SubcategoryCreateInput,
   SubcategoryUpdateInput,
 } from '@bv/shared';
@@ -13,30 +15,49 @@ import type {
   CardRepo,
   CategoryRepo,
   MemberRepo,
+  PaymentMethodRepo,
   SubcategoryRepo,
 } from '../repositories/catalogRepos';
 import type { UsageRepo } from '../repositories/usageRepo';
+
+/** Genera una key estable desde un label (sin acentos ni símbolos). */
+function slugify(label: string): string {
+  return label
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/\p{Diacritic}/gu, '')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+}
 
 export interface CatalogRepos {
   categories: CategoryRepo;
   subcategories: SubcategoryRepo;
   cards: CardRepo;
   members: MemberRepo;
+  paymentMethods: PaymentMethodRepo;
   usage: UsageRepo;
 }
 
 export function createCatalogService(repos: CatalogRepos) {
-  const { categories, subcategories, cards, members, usage } = repos;
+  const { categories, subcategories, cards, members, paymentMethods, usage } = repos;
 
   return {
     async getCatalog(): Promise<Catalog> {
-      const [cat, sub, crd, mem] = await Promise.all([
+      const [cat, sub, crd, mem, pm] = await Promise.all([
         categories.list(false),
         subcategories.list({ includeArchived: false }),
         cards.list(false),
         members.list(false),
+        paymentMethods.list(false),
       ]);
-      return { categories: cat, subcategories: sub, cards: crd, members: mem };
+      return {
+        categories: cat,
+        subcategories: sub,
+        cards: crd,
+        members: mem,
+        paymentMethods: pm,
+      };
     },
 
     categories: {
@@ -112,6 +133,37 @@ export function createCatalogService(repos: CatalogRepos) {
         const updated = await members.update(key, patch);
         if (!updated) throw notFound('Miembro no encontrado.');
         return updated;
+      },
+    },
+
+    paymentMethods: {
+      list: (includeArchived: boolean) => paymentMethods.list(includeArchived),
+      create(input: PaymentMethodCreateInput) {
+        const key = slugify(input.label) || `m-${Date.now().toString(36)}`;
+        return paymentMethods.create({
+          key,
+          label: input.label,
+          emoji: input.emoji,
+          requiresCard: input.requiresCard ?? false,
+        });
+      },
+      async update(id: string, patch: PaymentMethodUpdateInput) {
+        const updated = await paymentMethods.update(id, patch);
+        if (!updated) throw notFound('Medio de pago no encontrado.');
+        return updated;
+      },
+      async setArchived(id: string, archived: boolean) {
+        const updated = await paymentMethods.setArchived(id, archived);
+        if (!updated) throw notFound('Medio de pago no encontrado.');
+        return updated;
+      },
+      async remove(id: string) {
+        const pm = await paymentMethods.findById(id);
+        if (!pm) throw notFound('Medio de pago no encontrado.');
+        if ((await usage.expensesByMethod(pm.key)) > 0) {
+          throw conflict('El medio de pago está en uso en gastos. Archivalo en lugar de borrarlo.');
+        }
+        if (!(await paymentMethods.remove(id))) throw notFound('Medio de pago no encontrado.');
       },
     },
   };

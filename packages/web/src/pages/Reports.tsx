@@ -7,16 +7,39 @@ import { Card, EmptyState, Spinner } from '../components/ui';
 import { useCatalog } from '../hooks/useCatalog';
 import { useMonths, useSelectedMonth } from '../hooks/useMonths';
 import { useByCard, useByCategory, useByTag, useGroupTotals } from '../hooks/useReports';
+import { cn } from '../lib/cn';
+
+/** Orden de mayor a menor gasto (ARS primario, USD desempata). */
+function sortSpend<T extends { ars: number; usd: number }>(arr: T[]): T[] {
+  return [...arr].sort((a, b) => b.ars - a.ars || b.usd - a.usd);
+}
 
 function TotalRow({
   label,
   emoji,
   ars,
   usd,
-}: { label: string; emoji?: string; ars: number; usd: number }) {
+  highlight,
+}: {
+  label: string;
+  emoji?: string;
+  ars: number;
+  usd: number;
+  highlight?: boolean;
+}) {
   return (
-    <div className="flex items-center justify-between gap-3 px-4 py-2.5">
-      <span className="min-w-0 flex-1 truncate text-fg text-sm">
+    <div
+      className={cn(
+        'flex items-center justify-between gap-3 px-4 py-2.5',
+        highlight && 'border-primary border-l-2 bg-primary-soft',
+      )}
+    >
+      <span
+        className={cn(
+          'min-w-0 flex-1 truncate text-sm',
+          highlight ? 'font-medium text-fg' : 'text-fg',
+        )}
+      >
         {emoji ? `${emoji} ` : ''}
         {label}
       </span>
@@ -39,6 +62,8 @@ function Section({ title, children }: { title: string; children: React.ReactNode
   );
 }
 
+const hasSpend = (t: { ars: number; usd: number }) => t.ars > 0 || t.usd > 0;
+
 export function Reports() {
   const [month] = useSelectedMonth();
   const { data: months } = useMonths();
@@ -55,6 +80,11 @@ export function Reports() {
     [catalog],
   );
   const cardById = useMemo(() => new Map((catalog?.cards ?? []).map((c) => [c.id, c])), [catalog]);
+
+  const groupRows = sortSpend(groups.data ?? []);
+  const catRows = sortSpend(byCat.data ?? []);
+  const cardRows = sortSpend(byCard.data ?? []);
+  const tagRows = sortSpend(byTag.data ?? []);
 
   return (
     <main className="mx-auto flex min-h-full max-w-md flex-col gap-5 px-5 py-8">
@@ -80,20 +110,20 @@ export function Reports() {
         />
       ) : (
         <>
-          {/* Grupos (tablas 🟢) */}
           <Section title="Grupos">
             {groups.isLoading ? (
               <div className="p-4">
                 <Spinner />
               </div>
-            ) : groups.data && groups.data.length > 0 ? (
-              groups.data.map((g) => (
+            ) : groupRows.length > 0 ? (
+              groupRows.map((g, i) => (
                 <TotalRow
                   key={g.id}
                   label={g.name}
                   emoji={g.emoji ?? undefined}
                   ars={g.ars}
                   usd={g.usd}
+                  highlight={i === 0 && hasSpend(g)}
                 />
               ))
             ) : (
@@ -103,10 +133,9 @@ export function Reports() {
             )}
           </Section>
 
-          {/* Por categoría */}
           <Section title="Por categoría">
-            {byCat.data && byCat.data.length > 0 ? (
-              byCat.data.map((t) => {
+            {catRows.length > 0 ? (
+              catRows.map((t, i) => {
                 const cat = catById.get(t.categoryId);
                 return (
                   <TotalRow
@@ -115,6 +144,7 @@ export function Reports() {
                     emoji={cat?.emoji ?? undefined}
                     ars={t.ars}
                     usd={t.usd}
+                    highlight={i === 0 && hasSpend(t)}
                   />
                 );
               })
@@ -123,16 +153,16 @@ export function Reports() {
             )}
           </Section>
 
-          {/* Por tarjeta */}
           <Section title="Por tarjeta">
-            {byCard.data && byCard.data.length > 0 ? (
-              byCard.data.map((t) => (
+            {cardRows.length > 0 ? (
+              cardRows.map((t, i) => (
                 <TotalRow
                   key={t.cardId}
                   label={cardById.get(t.cardId)?.label ?? 'Tarjeta'}
                   emoji="💳"
                   ars={t.ars}
                   usd={t.usd}
+                  highlight={i === 0 && hasSpend(t)}
                 />
               ))
             ) : (
@@ -140,11 +170,16 @@ export function Reports() {
             )}
           </Section>
 
-          {/* Por tag (Filtros) */}
           <Section title="Por tag">
-            {byTag.data && byTag.data.length > 0 ? (
-              byTag.data.map((t) => (
-                <TotalRow key={t.tag} label={`#${t.tag}`} ars={t.ars} usd={t.usd} />
+            {tagRows.length > 0 ? (
+              tagRows.map((t, i) => (
+                <TotalRow
+                  key={t.tag}
+                  label={`#${t.tag}`}
+                  ars={t.ars}
+                  usd={t.usd}
+                  highlight={i === 0 && hasSpend(t)}
+                />
               ))
             ) : (
               <p className="px-4 py-6 text-center text-muted text-sm">Sin tags.</p>

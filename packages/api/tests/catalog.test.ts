@@ -17,6 +17,7 @@ import {
   createCardRepo,
   createCategoryRepo,
   createMemberRepo,
+  createPaymentMethodRepo,
   createSubcategoryRepo,
 } from '../src/repositories/catalogRepos';
 import { createUsageRepo } from '../src/repositories/usageRepo';
@@ -53,6 +54,7 @@ function svc() {
     subcategories: createSubcategoryRepo(),
     cards: createCardRepo(),
     members: createMemberRepo(),
+    paymentMethods: createPaymentMethodRepo(),
     usage: createUsageRepo(),
   });
 }

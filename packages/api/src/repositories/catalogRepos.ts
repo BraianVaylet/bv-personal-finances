@@ -1,8 +1,9 @@
-import type { Category, CreditCard, Member, Subcategory } from '@bv/shared';
+import type { Category, CreditCard, Member, PaymentMethodDef, Subcategory } from '@bv/shared';
 import {
   Card,
   Category as CategoryModel,
   Member as MemberModel,
+  PaymentMethod as PaymentMethodModel,
   Subcategory as SubcategoryModel,
 } from '../db/models';
 import { now } from '../lib/time';
@@ -212,7 +213,66 @@ export function createMemberRepo() {
   };
 }
 
+// ── Medios de pago ──
+function toPaymentMethod(d: Lean): PaymentMethodDef {
+  return {
+    id: String(d._id),
+    key: d.key,
+    label: d.label,
+    emoji: d.emoji ?? null,
+    requiresCard: d.requiresCard ?? false,
+    sort: d.sort ?? 0,
+    archivedAt: d.archivedAt ?? null,
+  };
+}
+
+export function createPaymentMethodRepo() {
+  return {
+    async list(includeArchived = false): Promise<PaymentMethodDef[]> {
+      const filter = includeArchived ? {} : { archivedAt: null };
+      const docs = await PaymentMethodModel.find(filter).sort({ sort: 1, label: 1 }).lean();
+      return docs.map(toPaymentMethod);
+    },
+    async findById(id: string): Promise<PaymentMethodDef | null> {
+      const d = await PaymentMethodModel.findById(id).lean();
+      return d ? toPaymentMethod(d) : null;
+    },
+    async create(input: {
+      key: string;
+      label: string;
+      emoji?: string;
+      requiresCard?: boolean;
+    }): Promise<PaymentMethodDef> {
+      const sort = await PaymentMethodModel.countDocuments();
+      const d = await PaymentMethodModel.create({ ...cleanPatch(input), sort });
+      return toPaymentMethod(d);
+    },
+    async update(
+      id: string,
+      patch: { label?: string; emoji?: string; requiresCard?: boolean },
+    ): Promise<PaymentMethodDef | null> {
+      const d = await PaymentMethodModel.findByIdAndUpdate(id, cleanPatch(patch), {
+        new: true,
+      }).lean();
+      return d ? toPaymentMethod(d) : null;
+    },
+    async setArchived(id: string, archived: boolean): Promise<PaymentMethodDef | null> {
+      const d = await PaymentMethodModel.findByIdAndUpdate(
+        id,
+        { archivedAt: archived ? now() : null },
+        { new: true },
+      ).lean();
+      return d ? toPaymentMethod(d) : null;
+    },
+    async remove(id: string): Promise<boolean> {
+      const res = await PaymentMethodModel.deleteOne({ _id: id });
+      return res.deletedCount === 1;
+    },
+  };
+}
+
 export type CategoryRepo = ReturnType<typeof createCategoryRepo>;
 export type SubcategoryRepo = ReturnType<typeof createSubcategoryRepo>;
 export type CardRepo = ReturnType<typeof createCardRepo>;
 export type MemberRepo = ReturnType<typeof createMemberRepo>;
+export type PaymentMethodRepo = ReturnType<typeof createPaymentMethodRepo>;

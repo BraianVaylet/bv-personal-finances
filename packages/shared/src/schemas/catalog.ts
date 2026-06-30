@@ -25,6 +25,14 @@ export const cardUpdateSchema = z.object({ label: label.optional(), brand }).str
 // ── Miembros (solo edición) ──
 export const memberUpdateSchema = z.object({ label: label.optional(), color }).strict();
 
+// ── Medios de pago ──
+export const paymentMethodCreateSchema = z
+  .object({ label, emoji, requiresCard: z.boolean().optional() })
+  .strict();
+export const paymentMethodUpdateSchema = z
+  .object({ label: label.optional(), emoji, requiresCard: z.boolean().optional() })
+  .strict();
+
 // ── Archivar / desarchivar ──
 export const archiveSchema = z.object({ archived: z.boolean() }).strict();
 
@@ -35,3 +43,5 @@ export type SubcategoryUpdateInput = z.infer<typeof subcategoryUpdateSchema>;
 export type CardCreateInput = z.infer<typeof cardCreateSchema>;
 export type CardUpdateInput = z.infer<typeof cardUpdateSchema>;
 export type MemberUpdateInput = z.infer<typeof memberUpdateSchema>;
+export type PaymentMethodCreateInput = z.infer<typeof paymentMethodCreateSchema>;
+export type PaymentMethodUpdateInput = z.infer<typeof paymentMethodUpdateSchema>;

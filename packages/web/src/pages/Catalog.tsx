@@ -1,4 +1,4 @@
-import type { Category, CreditCard, Group, Subcategory } from '@bv/shared';
+import type { Category, CreditCard, Group, PaymentMethodDef, Subcategory } from '@bv/shared';
 import { Archive, ArchiveRestore, ArrowLeft, Pencil, Plus, Trash2 } from 'lucide-react';
 import { type FormEvent, useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -17,18 +17,20 @@ import {
   useCardsAdmin,
   useCatalog,
   useCategoriesAdmin,
+  usePaymentMethodsAdmin,
   useSubcategoriesAdmin,
 } from '../hooks/useCatalog';
 import { useGroupMutations, useGroups } from '../hooks/useGroups';
 import { ApiError } from '../lib/apiClient';
 import { cn } from '../lib/cn';
 
-type Tab = 'categories' | 'subcategories' | 'cards' | 'groups';
+type Tab = 'categories' | 'subcategories' | 'cards' | 'payments' | 'groups';
 
 const TABS: { key: Tab; label: string }[] = [
   { key: 'categories', label: 'Categorías' },
   { key: 'subcategories', label: 'Subcat.' },
   { key: 'cards', label: 'Tarjetas' },
+  { key: 'payments', label: 'Pagos' },
   { key: 'groups', label: 'Grupos' },
 ];
 
@@ -63,8 +65,122 @@ export function Catalog() {
       {tab === 'categories' && <CategoriesSection />}
       {tab === 'subcategories' && <SubcategoriesSection />}
       {tab === 'cards' && <CardsSection />}
+      {tab === 'payments' && <PaymentMethodsSection />}
       {tab === 'groups' && <GroupsSection />}
     </main>
+  );
+}
+
+// ── Medios de pago ──
+function PaymentMethodsSection() {
+  const { list, create, update, archive, remove } = usePaymentMethodsAdmin();
+  const [editing, setEditing] = useState<PaymentMethodDef | null>(null);
+  const [creating, setCreating] = useState(false);
+  const [toDelete, setToDelete] = useState<PaymentMethodDef | null>(null);
+  const [label, setLabel] = useState('');
+  const [emoji, setEmoji] = useState('');
+  const [requiresCard, setRequiresCard] = useState(false);
+
+  function close() {
+    setCreating(false);
+    setEditing(null);
+  }
+  function submit(e: FormEvent) {
+    e.preventDefault();
+    const body = { label, emoji: emoji || undefined, requiresCard };
+    if (editing) update.mutate({ id: editing.id, ...body }, { onSuccess: close });
+    else create.mutate(body, { onSuccess: close });
+  }
+  const deleteError = remove.error instanceof ApiError ? remove.error.message : undefined;
+
+  if (list.isLoading) return <Spinner />;
+
+  return (
+    <section>
+      <div className="mb-2 flex justify-end">
+        <Button
+          size="sm"
+          onClick={() => {
+            setLabel('');
+            setEmoji('');
+            setRequiresCard(false);
+            setCreating(true);
+          }}
+        >
+          <Plus size={16} /> Nuevo
+        </Button>
+      </div>
+      <Card>
+        {list.data && list.data.length > 0 ? (
+          list.data.map((pm) => (
+            <Row
+              key={pm.id}
+              emoji={pm.emoji}
+              label={pm.requiresCard ? `${pm.label} · tarjeta` : pm.label}
+              archived={pm.archivedAt !== null}
+              onEdit={() => {
+                setLabel(pm.label);
+                setEmoji(pm.emoji ?? '');
+                setRequiresCard(pm.requiresCard);
+                setEditing(pm);
+              }}
+              onArchive={() => archive.mutate({ id: pm.id, archived: pm.archivedAt === null })}
+              onDelete={() => {
+                remove.reset();
+                setToDelete(pm);
+              }}
+            />
+          ))
+        ) : (
+          <EmptyState title="Sin medios de pago" description="Agregá efectivo, débito, crédito…" />
+        )}
+      </Card>
+
+      <Modal
+        open={creating || editing !== null}
+        onClose={close}
+        title={editing ? 'Editar medio de pago' : 'Nuevo medio de pago'}
+      >
+        <form onSubmit={submit} className="space-y-3">
+          <div>
+            <Label htmlFor="pm-label">Nombre</Label>
+            <Input
+              id="pm-label"
+              value={label}
+              onChange={(e) => setLabel(e.target.value)}
+              required
+            />
+          </div>
+          <div className="w-24">
+            <Label htmlFor="pm-emoji">Emoji</Label>
+            <Input id="pm-emoji" value={emoji} onChange={(e) => setEmoji(e.target.value)} />
+          </div>
+          <label className="flex items-center gap-2 text-fg text-sm">
+            <input
+              type="checkbox"
+              checked={requiresCard}
+              onChange={(e) => setRequiresCard(e.target.checked)}
+            />
+            Requiere elegir tarjeta
+          </label>
+          <Button type="submit" className="w-full" loading={create.isPending || update.isPending}>
+            Guardar
+          </Button>
+        </form>
+      </Modal>
+
+      <ConfirmDialog
+        open={toDelete !== null}
+        title="Borrar medio de pago"
+        message={`¿Borrar "${toDelete?.label}"? Si está en uso, archivalo en su lugar.`}
+        loading={remove.isPending}
+        error={deleteError}
+        onClose={() => setToDelete(null)}
+        onConfirm={() =>
+          toDelete && remove.mutate(toDelete.id, { onSuccess: () => setToDelete(null) })
+        }
+      />
+    </section>
   );
 }
 

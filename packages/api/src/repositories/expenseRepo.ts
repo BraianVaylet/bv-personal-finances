@@ -55,6 +55,11 @@ export function createExpenseRepo() {
       return docs.map(toExpense);
     },
 
+    async findById(id: string): Promise<Expense | null> {
+      const d = await ExpenseModel.findById(id).lean();
+      return d ? toExpense(d) : null;
+    },
+
     async create(input: Record<string, unknown>): Promise<Expense> {
       const d = await ExpenseModel.create(input);
       return toExpense(d);

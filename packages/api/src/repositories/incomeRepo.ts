@@ -39,6 +39,10 @@ export function createIncomeRepo() {
       });
       return toIncome(d);
     },
+    async findById(id: string): Promise<Income | null> {
+      const d = await IncomeModel.findById(id).lean();
+      return d ? toIncome(d) : null;
+    },
     async listByMonth(yearMonth: string, type?: 'salary' | 'other'): Promise<Income[]> {
       const filter: Record<string, unknown> = { yearMonth };
       if (type) filter.type = type;

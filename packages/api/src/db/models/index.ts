@@ -6,6 +6,7 @@ import { Group } from './Group';
 import { Income } from './Income';
 import { Member } from './Member';
 import { Month } from './Month';
+import { PaymentMethod } from './PaymentMethod';
 import { RecurringExpense } from './RecurringExpense';
 import { Session } from './Session';
 import { Subcategory } from './Subcategory';
@@ -24,6 +25,7 @@ export {
   DollarSale,
   Group,
   RecurringExpense,
+  PaymentMethod,
 };
 
 /** Sincroniza índices (unique, TTL de sesiones, etc.). Llamar tras conectar. */
@@ -41,5 +43,6 @@ export async function ensureIndexes(): Promise<void> {
     DollarSale.init(),
     Group.init(),
     RecurringExpense.init(),
+    PaymentMethod.init(),
   ]);
 }

@@ -71,12 +71,24 @@ export interface Member {
   archivedAt: number | null;
 }
 
+/** Medio de pago (catálogo editable). requiresCard ⇒ pide elegir tarjeta. */
+export interface PaymentMethodDef {
+  id: string;
+  key: string;
+  label: string;
+  emoji: string | null;
+  requiresCard: boolean;
+  sort: number;
+  archivedAt: number | null;
+}
+
 /** Respuesta de GET /catalog: todo lo necesario para hidratar formularios. */
 export interface Catalog {
   categories: Category[];
   subcategories: Subcategory[];
   cards: CreditCard[];
   members: Member[];
+  paymentMethods: PaymentMethodDef[];
 }
 
 // ── Meses e ingresos (Fase 3 / 5) ───────────────────────────────────────────

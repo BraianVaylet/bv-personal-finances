@@ -1,4 +1,4 @@
-import { PAYMENT_METHOD_LABELS, type PaymentMethod, fromMinor } from '@bv/shared';
+import { fromMinor } from '@bv/shared';
 import { Hono } from 'hono';
 import { requireAuth } from '../middleware/auth';
 import { parseYearMonth } from '../middleware/validate';
@@ -27,6 +27,7 @@ export function exportRoutes(services: Services) {
     const sub = new Map(catalog.subcategories.map((x) => [x.id, x.label]));
     const card = new Map(catalog.cards.map((x) => [x.id, x.label]));
     const member = new Map(catalog.members.map((x) => [x.key, x.label]));
+    const method = new Map(catalog.paymentMethods.map((x) => [x.key, x.label]));
 
     const header = [
       'fecha',
@@ -49,7 +50,7 @@ export function exportRoutes(services: Services) {
           esc(e.subcategoryId ? (sub.get(e.subcategoryId) ?? '') : ''),
           fromMinor(e.amount),
           e.currency,
-          esc(PAYMENT_METHOD_LABELS[e.paymentMethod as PaymentMethod] ?? e.paymentMethod),
+          esc(method.get(e.paymentMethod) ?? e.paymentMethod),
           esc(e.cardId ? (card.get(e.cardId) ?? '') : ''),
           esc(member.get(e.paidBy) ?? e.paidBy),
           esc(e.tag ?? ''),

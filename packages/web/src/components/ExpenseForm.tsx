@@ -1,17 +1,8 @@
-import {
-  type Catalog,
-  type Currency,
-  type Expense,
-  PAYMENT_METHODS,
-  PAYMENT_METHOD_LABELS,
-  type PaymentMethod,
-  currentYearMonth,
-  fromMinor,
-  toMinor,
-} from '@bv/shared';
+import { type Catalog, type Currency, type Expense, currentYearMonth, toMinor } from '@bv/shared';
 import { type FormEvent, useEffect, useState } from 'react';
 import { useExpenseMutations } from '../hooks/useExpenses';
 import { ApiError } from '../lib/apiClient';
+import { AmountInput, minorToInput } from './AmountInput';
 import { CurrencyToggle } from './CurrencyToggle';
 import { Button, FieldError, Input, Label, Modal } from './ui';
 
@@ -42,14 +33,13 @@ export function ExpenseForm({ open, yearMonth, catalog, expense, onClose }: Expe
   const [subcategoryId, setSubcategoryId] = useState('');
   const [amount, setAmount] = useState('');
   const [currency, setCurrency] = useState<Currency>('ARS');
-  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('efectivo');
+  const [paymentMethod, setPaymentMethod] = useState('');
   const [cardId, setCardId] = useState('');
   const [paidBy, setPaidBy] = useState('');
   const [tag, setTag] = useState('');
   const [description, setDescription] = useState('');
   const [localError, setLocalError] = useState<string>();
 
-  // (Re)inicializa el formulario al abrir.
   useEffect(() => {
     if (!open) return;
     setLocalError(undefined);
@@ -57,7 +47,7 @@ export function ExpenseForm({ open, yearMonth, catalog, expense, onClose }: Expe
       setDate(epochToInput(expense.date));
       setCategoryId(expense.categoryId);
       setSubcategoryId(expense.subcategoryId ?? '');
-      setAmount(String(fromMinor(expense.amount)));
+      setAmount(minorToInput(expense.amount));
       setCurrency(expense.currency);
       setPaymentMethod(expense.paymentMethod);
       setCardId(expense.cardId ?? '');
@@ -70,7 +60,7 @@ export function ExpenseForm({ open, yearMonth, catalog, expense, onClose }: Expe
       setSubcategoryId('');
       setAmount('');
       setCurrency('ARS');
-      setPaymentMethod('efectivo');
+      setPaymentMethod(catalog.paymentMethods[0]?.key ?? '');
       setCardId('');
       setPaidBy(catalog.members[0]?.key ?? '');
       setTag('');
@@ -79,6 +69,7 @@ export function ExpenseForm({ open, yearMonth, catalog, expense, onClose }: Expe
   }, [open, expense, yearMonth, catalog]);
 
   const subcategories = catalog.subcategories.filter((s) => s.categoryId === categoryId);
+  const requiresCard = catalog.paymentMethods.find((m) => m.key === paymentMethod)?.requiresCard;
   const mutation = editing ? update : create;
   const apiError = mutation.error instanceof ApiError ? mutation.error.message : undefined;
 
@@ -110,7 +101,7 @@ export function ExpenseForm({ open, yearMonth, catalog, expense, onClose }: Expe
           id: expense.id,
           ...base,
           subcategoryId: subcategoryId || null,
-          cardId: paymentMethod === 'credito' ? cardId || null : null,
+          cardId: requiresCard ? cardId || null : null,
           tag: tag || null,
           description: description || null,
         },
@@ -121,7 +112,7 @@ export function ExpenseForm({ open, yearMonth, catalog, expense, onClose }: Expe
         {
           ...base,
           subcategoryId: subcategoryId || undefined,
-          cardId: paymentMethod === 'credito' ? cardId || undefined : undefined,
+          cardId: requiresCard ? cardId || undefined : undefined,
           tag: tag || undefined,
           description: description || undefined,
         },
@@ -154,14 +145,7 @@ export function ExpenseForm({ open, yearMonth, catalog, expense, onClose }: Expe
 
         <div>
           <Label htmlFor="e-amount">Monto</Label>
-          <Input
-            id="e-amount"
-            inputMode="decimal"
-            placeholder="0,00"
-            value={amount}
-            onChange={(e) => setAmount(e.target.value)}
-            required
-          />
+          <AmountInput id="e-amount" value={amount} onChange={setAmount} required />
         </div>
 
         <div>
@@ -210,11 +194,11 @@ export function ExpenseForm({ open, yearMonth, catalog, expense, onClose }: Expe
               id="e-method"
               className={SELECT_CLS}
               value={paymentMethod}
-              onChange={(e) => setPaymentMethod(e.target.value as PaymentMethod)}
+              onChange={(e) => setPaymentMethod(e.target.value)}
             >
-              {PAYMENT_METHODS.map((m) => (
-                <option key={m} value={m}>
-                  {PAYMENT_METHOD_LABELS[m]}
+              {catalog.paymentMethods.map((m) => (
+                <option key={m.key} value={m.key}>
+                  {m.label}
                 </option>
               ))}
             </select>
@@ -236,7 +220,7 @@ export function ExpenseForm({ open, yearMonth, catalog, expense, onClose }: Expe
           </div>
         </div>
 
-        {paymentMethod === 'credito' && (
+        {requiresCard && (
           <div>
             <Label htmlFor="e-card">Tarjeta</Label>
             <select

@@ -1,9 +1,10 @@
-import { formatYearMonth, fromMinor, toMinor } from '@bv/shared';
+import { formatYearMonth, toMinor } from '@bv/shared';
 import { ArrowLeft } from 'lucide-react';
 import { type FormEvent, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { AmountInput, minorToInput } from '../components/AmountInput';
 import { SummaryCard } from '../components/SummaryCard';
-import { Button, Card, EmptyState, FieldError, Input, Label, Spinner } from '../components/ui';
+import { Button, Card, EmptyState, FieldError, Label, Spinner } from '../components/ui';
 import { useMonths, useSelectedMonth, useUpdateMonth } from '../hooks/useMonths';
 import { useSummary } from '../hooks/useSummary';
 
@@ -21,8 +22,8 @@ export function Summary() {
 
   useEffect(() => {
     if (!current) return;
-    setArs(String(fromMinor(current.restoManualArs)));
-    setUsd(String(fromMinor(current.restoManualUsd)));
+    setArs(minorToInput(current.restoManualArs));
+    setUsd(minorToInput(current.restoManualUsd));
   }, [current]);
 
   function saveResto(e: FormEvent) {
@@ -76,21 +77,11 @@ export function Summary() {
               <div className="flex gap-3">
                 <div className="flex-1">
                   <Label htmlFor="r-ars">ARS</Label>
-                  <Input
-                    id="r-ars"
-                    inputMode="decimal"
-                    value={ars}
-                    onChange={(e) => setArs(e.target.value)}
-                  />
+                  <AmountInput id="r-ars" value={ars} onChange={setArs} />
                 </div>
                 <div className="flex-1">
                   <Label htmlFor="r-usd">USD</Label>
-                  <Input
-                    id="r-usd"
-                    inputMode="decimal"
-                    value={usd}
-                    onChange={(e) => setUsd(e.target.value)}
-                  />
+                  <AmountInput id="r-usd" value={usd} onChange={setUsd} />
                 </div>
               </div>
               <FieldError>{error}</FieldError>

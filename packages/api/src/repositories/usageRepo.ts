@@ -16,6 +16,7 @@ export function createUsageRepo() {
     expensesBySubcategory: (id: string) => expenses().countDocuments({ subcategoryId: oid(id) }),
     expensesByCard: (id: string) => expenses().countDocuments({ cardId: oid(id) }),
     expensesByMember: (key: string) => expenses().countDocuments({ paidBy: key }),
+    expensesByMethod: (key: string) => expenses().countDocuments({ paymentMethod: key }),
     incomesByMember: (key: string) => incomes().countDocuments({ member: key }),
   };
 }

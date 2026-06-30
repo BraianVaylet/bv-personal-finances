@@ -5,6 +5,8 @@ import {
   categoryCreateSchema,
   categoryUpdateSchema,
   memberUpdateSchema,
+  paymentMethodCreateSchema,
+  paymentMethodUpdateSchema,
   subcategoryCreateSchema,
   subcategoryUpdateSchema,
 } from '@bv/shared';
@@ -105,6 +107,31 @@ export function catalogRoutes(services: Services) {
   r.patch('/members/:key', requireCsrf, async (c) => {
     const input = await parseBody(c, memberUpdateSchema);
     return c.json({ member: await catalog.members.update(c.req.param('key'), input) });
+  });
+
+  // ── Medios de pago ──
+  r.get('/payment-methods', async (c) =>
+    c.json({
+      paymentMethods: await catalog.paymentMethods.list(truthy(c.req.query('includeArchived'))),
+    }),
+  );
+  r.post('/payment-methods', requireCsrf, async (c) => {
+    const input = await parseBody(c, paymentMethodCreateSchema);
+    return c.json({ paymentMethod: await catalog.paymentMethods.create(input) }, 201);
+  });
+  r.patch('/payment-methods/:id', requireCsrf, async (c) => {
+    const id = parseObjectId(c.req.param('id'));
+    const input = await parseBody(c, paymentMethodUpdateSchema);
+    return c.json({ paymentMethod: await catalog.paymentMethods.update(id, input) });
+  });
+  r.post('/payment-methods/:id/archive', requireCsrf, async (c) => {
+    const id = parseObjectId(c.req.param('id'));
+    const { archived } = await parseBody(c, archiveSchema);
+    return c.json({ paymentMethod: await catalog.paymentMethods.setArchived(id, archived) });
+  });
+  r.delete('/payment-methods/:id', requireCsrf, async (c) => {
+    await catalog.paymentMethods.remove(parseObjectId(c.req.param('id')));
+    return c.body(null, 204);
   });
 
   return r;

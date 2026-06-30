@@ -6,6 +6,9 @@ import type {
   CategoryCreateInput,
   CategoryUpdateInput,
   CreditCard,
+  PaymentMethodCreateInput,
+  PaymentMethodDef,
+  PaymentMethodUpdateInput,
   Subcategory,
   SubcategoryCreateInput,
   SubcategoryUpdateInput,
@@ -13,7 +16,7 @@ import type {
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '../lib/apiClient';
 
-/** Catálogo no archivado para hidratar formularios (fases siguientes). */
+/** Catálogo no archivado para hidratar formularios. */
 export function useCatalog() {
   return useQuery({ queryKey: ['catalog'], queryFn: () => api.get<Catalog>('/catalog') });
 }
@@ -25,6 +28,7 @@ function useInvalidateCatalog() {
     qc.invalidateQueries({ queryKey: ['categories'] });
     qc.invalidateQueries({ queryKey: ['subcategories'] });
     qc.invalidateQueries({ queryKey: ['cards'] });
+    qc.invalidateQueries({ queryKey: ['payment-methods'] });
   };
 }
 
@@ -113,6 +117,36 @@ export function useCardsAdmin() {
   });
   const remove = useMutation({
     mutationFn: (id: string) => api.del(`/cards/${id}`),
+    onSuccess: invalidate,
+  });
+  return { list, create, update, archive, remove };
+}
+
+export function usePaymentMethodsAdmin() {
+  const invalidate = useInvalidateCatalog();
+  const list = useQuery({
+    queryKey: ['payment-methods', 'all'],
+    queryFn: () =>
+      api
+        .get<{ paymentMethods: PaymentMethodDef[] }>('/payment-methods?includeArchived=true')
+        .then((r) => r.paymentMethods),
+  });
+  const create = useMutation({
+    mutationFn: (b: PaymentMethodCreateInput) => api.post('/payment-methods', b),
+    onSuccess: invalidate,
+  });
+  const update = useMutation({
+    mutationFn: ({ id, ...b }: PaymentMethodUpdateInput & { id: string }) =>
+      api.patch(`/payment-methods/${id}`, b),
+    onSuccess: invalidate,
+  });
+  const archive = useMutation({
+    mutationFn: ({ id, archived }: { id: string; archived: boolean }) =>
+      api.post(`/payment-methods/${id}/archive`, { archived }),
+    onSuccess: invalidate,
+  });
+  const remove = useMutation({
+    mutationFn: (id: string) => api.del(`/payment-methods/${id}`),
     onSuccess: invalidate,
   });
   return { list, create, update, archive, remove };

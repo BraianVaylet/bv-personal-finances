@@ -5,7 +5,7 @@ import { Link } from 'react-router-dom';
 import { DollarSaleForm } from '../components/DollarSaleForm';
 import { IncomeForm } from '../components/IncomeForm';
 import { MoneyText } from '../components/MoneyText';
-import { Button, Card, EmptyState, Spinner } from '../components/ui';
+import { Alert, Button, Card, EmptyState, Spinner } from '../components/ui';
 import { useCatalog } from '../hooks/useCatalog';
 import { useDollarSales } from '../hooks/useDollarSales';
 import { useIncomes } from '../hooks/useIncomes';
@@ -14,7 +14,9 @@ import { useMonths, useSelectedMonth } from '../hooks/useMonths';
 export function Incomes() {
   const [month] = useSelectedMonth();
   const { data: months } = useMonths();
-  const monthExists = months?.some((m) => m.yearMonth === month) ?? false;
+  const currentMonth = months?.find((m) => m.yearMonth === month);
+  const monthExists = !!currentMonth;
+  const monthClosed = currentMonth?.status === 'closed';
   const { data: catalog } = useCatalog();
   const { data: incomes, isLoading } = useIncomes(month, monthExists);
   const { data: sales } = useDollarSales(month, monthExists);
@@ -39,6 +41,10 @@ export function Incomes() {
   const salaries = (incomes ?? []).filter((i) => i.type === 'salary');
   const others = (incomes ?? []).filter((i) => i.type === 'other');
   const members = catalog?.members ?? [];
+
+  const editGuard = (fn: () => void) => () => {
+    if (!monthClosed) fn();
+  };
 
   return (
     <main className="mx-auto flex min-h-full max-w-md flex-col gap-5 px-5 py-8">
@@ -66,13 +72,21 @@ export function Incomes() {
         <Spinner />
       ) : (
         <>
+          {monthClosed && (
+            <Alert tone="warning">
+              Mes cerrado. Reabrilo desde el Resumen para modificar los ingresos.
+            </Alert>
+          )}
+
           {/* Sueldos */}
           <section className="space-y-2">
             <div className="flex items-center justify-between">
               <h2 className="font-semibold text-fg">Sueldos</h2>
-              <Button size="sm" onClick={() => setSalaryForm({ open: true, item: null })}>
-                <Plus size={16} /> Nuevo
-              </Button>
+              {!monthClosed && (
+                <Button size="sm" onClick={() => setSalaryForm({ open: true, item: null })}>
+                  <Plus size={16} /> Nuevo
+                </Button>
+              )}
             </div>
             <Card className="p-0">
               {salaries.length === 0 ? (
@@ -83,7 +97,7 @@ export function Incomes() {
                     <li key={s.id}>
                       <button
                         type="button"
-                        onClick={() => setSalaryForm({ open: true, item: s })}
+                        onClick={editGuard(() => setSalaryForm({ open: true, item: s }))}
                         className="flex w-full items-center justify-between px-4 py-3 text-left hover:bg-surface-2"
                       >
                         <span className="text-fg">
@@ -107,9 +121,11 @@ export function Incomes() {
           <section className="space-y-2">
             <div className="flex items-center justify-between">
               <h2 className="font-semibold text-fg">Otros ingresos</h2>
-              <Button size="sm" onClick={() => setOtherForm({ open: true, item: null })}>
-                <Plus size={16} /> Nuevo
-              </Button>
+              {!monthClosed && (
+                <Button size="sm" onClick={() => setOtherForm({ open: true, item: null })}>
+                  <Plus size={16} /> Nuevo
+                </Button>
+              )}
             </div>
             <Card className="p-0">
               {others.length === 0 ? (
@@ -120,7 +136,7 @@ export function Incomes() {
                     <li key={o.id}>
                       <button
                         type="button"
-                        onClick={() => setOtherForm({ open: true, item: o })}
+                        onClick={editGuard(() => setOtherForm({ open: true, item: o }))}
                         className="flex w-full items-center justify-between gap-2 px-4 py-3 text-left hover:bg-surface-2"
                       >
                         <span className="min-w-0 flex-1 truncate text-fg">
@@ -147,9 +163,11 @@ export function Incomes() {
           <section className="space-y-2">
             <div className="flex items-center justify-between">
               <h2 className="font-semibold text-fg">Venta de dólares</h2>
-              <Button size="sm" onClick={() => setSaleForm({ open: true, item: null })}>
-                <Plus size={16} /> Nueva
-              </Button>
+              {!monthClosed && (
+                <Button size="sm" onClick={() => setSaleForm({ open: true, item: null })}>
+                  <Plus size={16} /> Nueva
+                </Button>
+              )}
             </div>
             <Card className="p-0">
               {!sales || sales.length === 0 ? (
@@ -160,7 +178,7 @@ export function Incomes() {
                     <li key={s.id}>
                       <button
                         type="button"
-                        onClick={() => setSaleForm({ open: true, item: s })}
+                        onClick={editGuard(() => setSaleForm({ open: true, item: s }))}
                         className="flex w-full items-center justify-between px-4 py-3 text-left hover:bg-surface-2"
                       >
                         <span className="text-sm">

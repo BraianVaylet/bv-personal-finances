@@ -1,10 +1,10 @@
-import { type Expense, PAYMENT_METHOD_LABELS, formatYearMonth } from '@bv/shared';
+import { type Expense, formatYearMonth } from '@bv/shared';
 import { ArrowLeft, Download, Plus, Search } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ExpenseForm } from '../components/ExpenseForm';
 import { MoneyText } from '../components/MoneyText';
-import { EmptyState, Input, Spinner } from '../components/ui';
+import { Alert, EmptyState, Input, Spinner } from '../components/ui';
 import { useCatalog } from '../hooks/useCatalog';
 import { useExpenses } from '../hooks/useExpenses';
 import { useMonths, useSelectedMonth } from '../hooks/useMonths';
@@ -12,7 +12,9 @@ import { useMonths, useSelectedMonth } from '../hooks/useMonths';
 export function Expenses() {
   const [month] = useSelectedMonth();
   const { data: months } = useMonths();
-  const monthExists = months?.some((m) => m.yearMonth === month) ?? false;
+  const currentMonth = months?.find((m) => m.yearMonth === month);
+  const monthExists = !!currentMonth;
+  const monthClosed = currentMonth?.status === 'closed';
   const { data: catalog } = useCatalog();
   const { data: expenses, isLoading } = useExpenses(month, monthExists);
 
@@ -28,6 +30,10 @@ export function Expenses() {
   const cardById = useMemo(() => new Map((catalog?.cards ?? []).map((c) => [c.id, c])), [catalog]);
   const memberByKey = useMemo(
     () => new Map((catalog?.members ?? []).map((m) => [m.key, m])),
+    [catalog],
+  );
+  const methodByKey = useMemo(
+    () => new Map((catalog?.paymentMethods ?? []).map((m) => [m.key, m])),
     [catalog],
   );
 
@@ -79,6 +85,11 @@ export function Expenses() {
         />
       ) : (
         <>
+          {monthClosed && (
+            <Alert tone="warning">
+              Mes cerrado. Reabrilo desde el Resumen para agregar o editar gastos.
+            </Alert>
+          )}
           <div className="flex gap-2">
             <select
               value={catFilter}
@@ -122,7 +133,7 @@ export function Expenses() {
                   <li key={e.id}>
                     <button
                       type="button"
-                      onClick={() => openEdit(e)}
+                      onClick={() => !monthClosed && openEdit(e)}
                       className="flex w-full items-center gap-3 px-4 py-3 text-left hover:bg-surface-2"
                     >
                       <span className="text-lg">{cat?.emoji ?? '💸'}</span>
@@ -131,7 +142,9 @@ export function Expenses() {
                         <p className="truncate text-dim text-xs">
                           {[
                             member?.label,
-                            card ? card.label : PAYMENT_METHOD_LABELS[e.paymentMethod],
+                            card
+                              ? card.label
+                              : (methodByKey.get(e.paymentMethod)?.label ?? e.paymentMethod),
                             e.tag ? `#${e.tag}` : null,
                             e.description,
                           ]
@@ -153,7 +166,7 @@ export function Expenses() {
         </>
       )}
 
-      {monthExists && catalog && (
+      {monthExists && catalog && !monthClosed && (
         <>
           <button
             type="button"

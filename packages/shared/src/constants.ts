@@ -3,16 +3,33 @@
 export const CURRENCIES = ['ARS', 'USD'] as const;
 export type Currency = (typeof CURRENCIES)[number];
 
-export const PAYMENT_METHODS = ['efectivo', 'debito', 'mercadopago', 'lemon', 'credito'] as const;
-export type PaymentMethod = (typeof PAYMENT_METHODS)[number];
+// Los medios de pago son un catálogo editable (ver paymentMethods). PaymentMethod
+// es la `key` del medio (string), no un enum cerrado.
+export type PaymentMethod = string;
 
-export const PAYMENT_METHOD_LABELS: Record<PaymentMethod, string> = {
+export const PAYMENT_METHODS = ['efectivo', 'debito', 'mercadopago', 'lemon', 'credito'] as const;
+
+/** Etiquetas de fallback para las keys sembradas (la UI usa el catálogo). */
+export const PAYMENT_METHOD_LABELS: Record<string, string> = {
   efectivo: 'Efectivo 💵',
   debito: 'Débito 💳',
   mercadopago: 'Mercado Pago 📱',
   lemon: 'Lemon 🍋',
   credito: 'Crédito 💳',
 };
+
+export interface PaymentMethodSeed {
+  key: string;
+  label: string;
+  requiresCard: boolean;
+}
+export const PAYMENT_METHOD_SEED: readonly PaymentMethodSeed[] = [
+  { key: 'efectivo', label: 'Efectivo 💵', requiresCard: false },
+  { key: 'debito', label: 'Débito 💳', requiresCard: false },
+  { key: 'mercadopago', label: 'Mercado Pago 📱', requiresCard: false },
+  { key: 'lemon', label: 'Lemon 🍋', requiresCard: false },
+  { key: 'credito', label: 'Crédito 💳', requiresCard: true },
+];
 
 // ── Seeds (db/seed.ts los carga de forma idempotente) ──────────────────────
 

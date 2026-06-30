@@ -1,16 +1,8 @@
-import {
-  type Catalog,
-  type Currency,
-  PAYMENT_METHODS,
-  PAYMENT_METHOD_LABELS,
-  type PaymentMethod,
-  type RecurringExpense,
-  fromMinor,
-  toMinor,
-} from '@bv/shared';
+import { type Catalog, type Currency, type RecurringExpense, toMinor } from '@bv/shared';
 import { type FormEvent, useEffect, useState } from 'react';
 import { useRecurringMutations } from '../hooks/useRecurring';
 import { ApiError } from '../lib/apiClient';
+import { AmountInput, minorToInput } from './AmountInput';
 import { CurrencyToggle } from './CurrencyToggle';
 import { Button, FieldError, Input, Label, Modal } from './ui';
 
@@ -32,7 +24,7 @@ export function RecurringForm({ open, catalog, item, onClose }: RecurringFormPro
   const [subcategoryId, setSubcategoryId] = useState('');
   const [amount, setAmount] = useState('');
   const [currency, setCurrency] = useState<Currency>('ARS');
-  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('efectivo');
+  const [paymentMethod, setPaymentMethod] = useState('');
   const [cardId, setCardId] = useState('');
   const [paidBy, setPaidBy] = useState('');
   const [tag, setTag] = useState('');
@@ -45,9 +37,9 @@ export function RecurringForm({ open, catalog, item, onClose }: RecurringFormPro
     setError(undefined);
     setCategoryId(item?.categoryId ?? catalog.categories[0]?.id ?? '');
     setSubcategoryId(item?.subcategoryId ?? '');
-    setAmount(item ? String(fromMinor(item.amount)) : '');
+    setAmount(item ? minorToInput(item.amount) : '');
     setCurrency(item?.currency ?? 'ARS');
-    setPaymentMethod(item?.paymentMethod ?? 'efectivo');
+    setPaymentMethod(item?.paymentMethod ?? catalog.paymentMethods[0]?.key ?? '');
     setCardId(item?.cardId ?? '');
     setPaidBy(item?.paidBy ?? catalog.members[0]?.key ?? '');
     setTag(item?.tag ?? '');
@@ -56,6 +48,7 @@ export function RecurringForm({ open, catalog, item, onClose }: RecurringFormPro
   }, [open, item, catalog]);
 
   const subcategories = catalog.subcategories.filter((s) => s.categoryId === categoryId);
+  const requiresCard = catalog.paymentMethods.find((m) => m.key === paymentMethod)?.requiresCard;
   const apiError =
     (create.error instanceof ApiError && create.error.message) ||
     (update.error instanceof ApiError && update.error.message) ||
@@ -75,21 +68,14 @@ export function RecurringForm({ open, catalog, item, onClose }: RecurringFormPro
       setError('El monto debe ser mayor a 0.');
       return;
     }
-    const base = {
-      categoryId,
-      amount: amountMinor,
-      currency,
-      paidBy,
-      paymentMethod,
-      active,
-    };
+    const base = { categoryId, amount: amountMinor, currency, paidBy, paymentMethod, active };
     if (editing && item) {
       update.mutate(
         {
           id: item.id,
           ...base,
           subcategoryId: subcategoryId || null,
-          cardId: paymentMethod === 'credito' ? cardId || null : null,
+          cardId: requiresCard ? cardId || null : null,
           tag: tag || null,
           description: description || null,
         },
@@ -100,7 +86,7 @@ export function RecurringForm({ open, catalog, item, onClose }: RecurringFormPro
         {
           ...base,
           subcategoryId: subcategoryId || undefined,
-          cardId: paymentMethod === 'credito' ? cardId || undefined : undefined,
+          cardId: requiresCard ? cardId || undefined : undefined,
           tag: tag || undefined,
           description: description || undefined,
         },
@@ -115,14 +101,7 @@ export function RecurringForm({ open, catalog, item, onClose }: RecurringFormPro
         <div className="flex gap-3">
           <div className="flex-1">
             <Label htmlFor="rc-amount">Monto</Label>
-            <Input
-              id="rc-amount"
-              inputMode="decimal"
-              placeholder="0,00"
-              value={amount}
-              onChange={(e) => setAmount(e.target.value)}
-              required
-            />
+            <AmountInput id="rc-amount" value={amount} onChange={setAmount} required />
           </div>
           <div>
             <Label htmlFor="rc-currency">Moneda</Label>
@@ -178,11 +157,11 @@ export function RecurringForm({ open, catalog, item, onClose }: RecurringFormPro
               id="rc-method"
               className={SELECT_CLS}
               value={paymentMethod}
-              onChange={(e) => setPaymentMethod(e.target.value as PaymentMethod)}
+              onChange={(e) => setPaymentMethod(e.target.value)}
             >
-              {PAYMENT_METHODS.map((m) => (
-                <option key={m} value={m}>
-                  {PAYMENT_METHOD_LABELS[m]}
+              {catalog.paymentMethods.map((m) => (
+                <option key={m.key} value={m.key}>
+                  {m.label}
                 </option>
               ))}
             </select>
@@ -204,7 +183,7 @@ export function RecurringForm({ open, catalog, item, onClose }: RecurringFormPro
           </div>
         </div>
 
-        {paymentMethod === 'credito' && (
+        {requiresCard && (
           <div>
             <Label htmlFor="rc-card">Tarjeta</Label>
             <select
