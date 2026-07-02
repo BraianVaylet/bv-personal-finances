@@ -15,13 +15,15 @@ export function createSummaryService(
 ) {
   return {
     async get(yearMonth: string): Promise<Summary> {
-      const month = await months.findByYearMonth(yearMonth);
+      // Mes y medios de pago no dependen entre sí: una sola ida a Mongo en paralelo.
+      const [month, methods] = await Promise.all([
+        months.findByYearMonth(yearMonth),
+        paymentMethods.list(true),
+      ]);
       if (!month) throw notFound('Mes no encontrado.');
 
       // Medios de pago que son tarjeta de crédito (se pagan el mes siguiente).
-      const cardKeys = (await paymentMethods.list(true))
-        .filter((m) => m.requiresCard)
-        .map((m) => m.key);
+      const cardKeys = methods.filter((m) => m.requiresCard).map((m) => m.key);
 
       const [split, inc, dol] = await Promise.all([
         expenses.sumByCurrencyAndCard(yearMonth, cardKeys),

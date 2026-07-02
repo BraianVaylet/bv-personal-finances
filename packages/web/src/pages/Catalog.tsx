@@ -11,7 +11,7 @@ import {
   Input,
   Label,
   Modal,
-  Spinner,
+  Skeleton,
 } from '../components/ui';
 import {
   useCardsAdmin,
@@ -71,6 +71,38 @@ export function Catalog() {
   );
 }
 
+/** Placeholder de una sección de catálogo: botón "Nuevo" + filas fantasma. */
+function SectionSkeleton({ rows = 4 }: { rows?: number }) {
+  return (
+    <section>
+      <div className="mb-2 flex justify-end">
+        <Skeleton className="h-9 w-24 rounded-lg" />
+      </div>
+      <Card>
+        <ListRowsSkeleton rows={rows} />
+      </Card>
+    </section>
+  );
+}
+
+/** Filas fantasma con la forma de Row (emoji + label + acciones). */
+function ListRowsSkeleton({ rows = 4 }: { rows?: number }) {
+  return (
+    <>
+      {Array.from({ length: rows }, (_, i) => `cat-row-${i}`).map((k) => (
+        <div
+          key={k}
+          className="flex items-center gap-3 border-border border-b py-2.5 last:border-0"
+        >
+          <Skeleton className="h-6 w-6 rounded-full" />
+          <Skeleton className="h-4 flex-1" />
+          <Skeleton className="h-4 w-14" />
+        </div>
+      ))}
+    </>
+  );
+}
+
 // ── Medios de pago ──
 function PaymentMethodsSection() {
   const { list, create, update, archive, remove } = usePaymentMethodsAdmin();
@@ -93,7 +125,7 @@ function PaymentMethodsSection() {
   }
   const deleteError = remove.error instanceof ApiError ? remove.error.message : undefined;
 
-  if (list.isLoading) return <Spinner />;
+  if (list.isLoading) return <SectionSkeleton />;
 
   return (
     <section>
@@ -196,7 +228,7 @@ function GroupsSection() {
   const [toDelete, setToDelete] = useState<Group | null>(null);
   const deleteError = remove.error instanceof ApiError ? remove.error.message : undefined;
 
-  if (isLoading || !catalog) return <Spinner />;
+  if (isLoading || !catalog) return <SectionSkeleton />;
 
   return (
     <section>
@@ -350,7 +382,7 @@ function CategoriesSection() {
 
   const deleteError = remove.error instanceof ApiError ? remove.error.message : undefined;
 
-  if (list.isLoading) return <Spinner />;
+  if (list.isLoading) return <SectionSkeleton />;
 
   return (
     <section>
@@ -491,7 +523,7 @@ function SubcategoriesSection() {
 
       <Card>
         {list.isLoading ? (
-          <Spinner />
+          <ListRowsSkeleton />
         ) : list.data && list.data.length > 0 ? (
           list.data.map((sub) => (
             <Row
@@ -575,7 +607,7 @@ function CardsSection() {
   }
   const deleteError = remove.error instanceof ApiError ? remove.error.message : undefined;
 
-  if (list.isLoading) return <Spinner />;
+  if (list.isLoading) return <SectionSkeleton />;
 
   return (
     <section>

@@ -10,7 +10,15 @@ export async function connectDb(uri: string = env.MONGODB_URI): Promise<typeof m
   if (mongoose.connection.readyState === 1) return mongoose;
   if (!connecting) {
     mongoose.set('strictQuery', true);
-    connecting = mongoose.connect(uri).then((m) => m);
+    connecting = mongoose
+      .connect(uri, {
+        // App chica: 10 sockets alcanzan y no comen las conexiones del tier free de Atlas.
+        maxPoolSize: 10,
+        // Mantiene 1 socket caliente: la primera query tras un rato idle no paga handshake.
+        minPoolSize: 1,
+        serverSelectionTimeoutMS: 10_000,
+      })
+      .then((m) => m);
   }
   return connecting;
 }

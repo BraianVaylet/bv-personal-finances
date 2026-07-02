@@ -4,9 +4,9 @@ import { Link } from 'react-router-dom';
 import { useAuth } from '../auth/useAuth';
 import { AccentMenu } from '../components/AccentMenu';
 import { MonthSwitcher } from '../components/MonthSwitcher';
-import { SummaryCard } from '../components/SummaryCard';
+import { SummaryCard, SummaryCardSkeleton } from '../components/SummaryCard';
 import { ThemeToggle } from '../components/ThemeToggle';
-import { Alert, Button, Card, EmptyState } from '../components/ui';
+import { Alert, Button, Card, EmptyState, Skeleton } from '../components/ui';
 import { useMonths, useSelectedMonth } from '../hooks/useMonths';
 import { useSummary } from '../hooks/useSummary';
 
@@ -21,7 +21,7 @@ function daysLeftInCurrentMonth(ym: string): number | null {
 export function Home() {
   const { user, logout } = useAuth();
   const [month, setMonth] = useSelectedMonth();
-  const { data: months } = useMonths();
+  const { data: months, isPending: monthsPending } = useMonths();
   const current = months?.find((m) => m.yearMonth === month);
   const { data: summary } = useSummary(month, !!current);
 
@@ -62,9 +62,17 @@ export function Home() {
         </Alert>
       )}
 
-      {current ? (
+      {monthsPending ? (
         <div className="space-y-2">
-          <div className="flex items-center justify-between">
+          <div className="flex h-6 items-center justify-between">
+            <h2 className="font-semibold text-fg">Resumen del mes</h2>
+            <Skeleton className="h-5 w-16" />
+          </div>
+          <SummaryCardSkeleton />
+        </div>
+      ) : current ? (
+        <div className="space-y-2">
+          <div className="flex h-6 items-center justify-between">
             <h2 className="font-semibold text-fg">Resumen del mes</h2>
             <span
               className={`rounded-md px-2 py-0.5 text-xs ${current.status === 'closed' ? 'bg-surface-2 text-muted' : 'bg-primary-soft text-primary'}`}
@@ -76,7 +84,9 @@ export function Home() {
             <Link to="/summary" className="block">
               <SummaryCard summary={summary} />
             </Link>
-          ) : null}
+          ) : (
+            <SummaryCardSkeleton />
+          )}
         </div>
       ) : (
         <EmptyState

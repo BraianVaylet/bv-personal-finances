@@ -1,7 +1,7 @@
 import type { Summary } from '@bv/shared';
 import { cn } from '../lib/cn';
 import { MoneyText } from './MoneyText';
-import { Card } from './ui';
+import { Card, Skeleton } from './ui';
 
 function Amount({ ars, usd }: { ars: number; usd: number }) {
   return (
@@ -56,5 +56,33 @@ function Row({ label, children }: { label: string; children: React.ReactNode }) 
       <span className="text-muted text-sm">{label}</span>
       {children}
     </div>
+  );
+}
+
+function RowSkeleton() {
+  return (
+    <div className="flex items-center justify-between gap-4 py-0.5">
+      <Skeleton className="h-4 w-20" />
+      <div className="flex justify-end gap-4">
+        <Skeleton className="h-4 w-24" />
+        <Skeleton className="h-4 w-16" />
+      </div>
+    </div>
+  );
+}
+
+/** Placeholder con la misma estructura que SummaryCard: evita saltos de layout. */
+export function SummaryCardSkeleton() {
+  return (
+    <Card className="space-y-3">
+      <RowSkeleton />
+      <RowSkeleton />
+      <div className="border-border border-t pt-3">
+        <RowSkeleton />
+      </div>
+      <div className="border-border border-t pt-3">
+        <RowSkeleton />
+      </div>
+    </Card>
   );
 }

@@ -3,7 +3,7 @@ import { ArrowLeft } from 'lucide-react';
 import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { MoneyText } from '../components/MoneyText';
-import { Card, EmptyState, Spinner } from '../components/ui';
+import { Card, EmptyState, SkeletonRows } from '../components/ui';
 import { useCatalog } from '../hooks/useCatalog';
 import { useMonths, useSelectedMonth } from '../hooks/useMonths';
 import { useByCard, useByCategory, useByTag, useGroupTotals } from '../hooks/useReports';
@@ -66,7 +66,7 @@ const hasSpend = (t: { ars: number; usd: number }) => t.ars > 0 || t.usd > 0;
 
 export function Reports() {
   const [month] = useSelectedMonth();
-  const { data: months } = useMonths();
+  const { data: months, isPending: monthsPending } = useMonths();
   const monthExists = months?.some((m) => m.yearMonth === month) ?? false;
   const { data: catalog } = useCatalog();
 
@@ -98,7 +98,15 @@ export function Reports() {
         </div>
       </header>
 
-      {!monthExists ? (
+      {monthsPending ? (
+        <>
+          {['Grupos', 'Por categoría', 'Por tarjeta', 'Por tag'].map((title) => (
+            <Section key={title} title={title}>
+              <SkeletonRows rows={3} />
+            </Section>
+          ))}
+        </>
+      ) : !monthExists ? (
         <EmptyState
           title="Mes sin crear"
           description="Creá este mes desde el inicio."
@@ -112,9 +120,7 @@ export function Reports() {
         <>
           <Section title="Grupos">
             {groups.isLoading ? (
-              <div className="p-4">
-                <Spinner />
-              </div>
+              <SkeletonRows rows={3} />
             ) : groupRows.length > 0 ? (
               groupRows.map((g, i) => (
                 <TotalRow
@@ -134,7 +140,9 @@ export function Reports() {
           </Section>
 
           <Section title="Por categoría">
-            {catRows.length > 0 ? (
+            {byCat.isLoading ? (
+              <SkeletonRows rows={4} />
+            ) : catRows.length > 0 ? (
               catRows.map((t, i) => {
                 const cat = catById.get(t.categoryId);
                 return (
@@ -154,7 +162,9 @@ export function Reports() {
           </Section>
 
           <Section title="Por tarjeta">
-            {cardRows.length > 0 ? (
+            {byCard.isLoading ? (
+              <SkeletonRows rows={2} />
+            ) : cardRows.length > 0 ? (
               cardRows.map((t, i) => (
                 <TotalRow
                   key={t.cardId}
@@ -171,7 +181,9 @@ export function Reports() {
           </Section>
 
           <Section title="Por tag">
-            {tagRows.length > 0 ? (
+            {byTag.isLoading ? (
+              <SkeletonRows rows={2} />
+            ) : tagRows.length > 0 ? (
               tagRows.map((t, i) => (
                 <TotalRow
                   key={t.tag}

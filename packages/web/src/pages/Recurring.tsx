@@ -4,7 +4,7 @@ import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { MoneyText } from '../components/MoneyText';
 import { RecurringForm } from '../components/RecurringForm';
-import { Card, EmptyState, Spinner } from '../components/ui';
+import { Card, EmptyState, SkeletonList } from '../components/ui';
 import { useCatalog } from '../hooks/useCatalog';
 import { useRecurring } from '../hooks/useRecurring';
 
@@ -36,7 +36,7 @@ export function Recurring() {
       </p>
 
       {isLoading || !catalog ? (
-        <Spinner />
+        <SkeletonList rows={4} />
       ) : (
         <>
           <div className="flex justify-end">

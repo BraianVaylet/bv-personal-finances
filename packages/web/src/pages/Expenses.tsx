@@ -5,14 +5,14 @@ import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ExpenseForm } from '../components/ExpenseForm';
 import { MoneyText } from '../components/MoneyText';
-import { Alert, EmptyState, Input, Spinner } from '../components/ui';
+import { Alert, EmptyState, Input, Skeleton, SkeletonList } from '../components/ui';
 import { useCatalog } from '../hooks/useCatalog';
 import { useExpenses } from '../hooks/useExpenses';
 import { useMonths, useSelectedMonth } from '../hooks/useMonths';
 
 export function Expenses() {
   const [month] = useSelectedMonth();
-  const { data: months } = useMonths();
+  const { data: months, isPending: monthsPending } = useMonths();
   const currentMonth = months?.find((m) => m.yearMonth === month);
   const monthExists = !!currentMonth;
   const monthClosed = currentMonth?.status === 'closed';
@@ -34,6 +34,10 @@ export function Expenses() {
 
   const catById = useMemo(
     () => new Map((catalog?.categories ?? []).map((c) => [c.id, c])),
+    [catalog],
+  );
+  const subById = useMemo(
+    () => new Map((catalog?.subcategories ?? []).map((s) => [s.id, s])),
     [catalog],
   );
   const cardById = useMemo(() => new Map((catalog?.cards ?? []).map((c) => [c.id, c])), [catalog]);
@@ -93,7 +97,15 @@ export function Expenses() {
         )}
       </header>
 
-      {!monthExists ? (
+      {monthsPending ? (
+        <>
+          <div className="flex gap-2">
+            <Skeleton className="h-11 w-24 rounded-lg" />
+            <Skeleton className="h-11 flex-1 rounded-lg" />
+          </div>
+          <SkeletonList rows={6} />
+        </>
+      ) : !monthExists ? (
         <EmptyState
           title="Mes sin crear"
           description="Creá este mes desde el inicio para cargar gastos."
@@ -140,13 +152,14 @@ export function Expenses() {
           </div>
 
           {isLoading ? (
-            <Spinner />
+            <SkeletonList rows={6} />
           ) : filtered.length === 0 ? (
             <EmptyState title="Sin gastos" description="Tocá ＋ para agregar el primero." />
           ) : (
             <ul className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-surface">
               {filtered.map((e) => {
                 const cat = catById.get(e.categoryId);
+                const sub = e.subcategoryId ? subById.get(e.subcategoryId) : null;
                 const card = e.cardId ? cardById.get(e.cardId) : null;
                 const member = memberByKey.get(e.paidBy);
                 return (
@@ -159,6 +172,12 @@ export function Expenses() {
                       <span className="text-lg">{cat?.emoji ?? '💸'}</span>
                       <div className="min-w-0 flex-1">
                         <p className="truncate text-fg">{cat?.label ?? 'Categoría'}</p>
+                        {sub && (
+                          <p className="truncate text-muted text-xs">
+                            {sub.emoji ? `${sub.emoji} ` : ''}
+                            {sub.label}
+                          </p>
+                        )}
                         <p className="truncate text-dim text-xs">
                           {[
                             member?.label,

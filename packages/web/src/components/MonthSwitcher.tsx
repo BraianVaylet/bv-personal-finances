@@ -10,7 +10,7 @@ interface MonthSwitcherProps {
 
 /** Navega entre meses y permite crear el seleccionado si no existe. */
 export function MonthSwitcher({ value, onChange }: MonthSwitcherProps) {
-  const { data: months } = useMonths();
+  const { data: months, isPending } = useMonths();
   const create = useCreateMonth();
   const exists = months?.some((m) => m.yearMonth === value) ?? false;
 
@@ -36,7 +36,7 @@ export function MonthSwitcher({ value, onChange }: MonthSwitcherProps) {
         </button>
       </div>
 
-      {!exists && (
+      {!isPending && !exists && (
         <Button
           variant="secondary"
           size="sm"

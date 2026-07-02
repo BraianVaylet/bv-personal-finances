@@ -16,9 +16,13 @@ import type {
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '../lib/apiClient';
 
-/** Catálogo no archivado para hidratar formularios. */
+/** Catálogo no archivado para hidratar formularios. Cambia poco: stale largo. */
 export function useCatalog() {
-  return useQuery({ queryKey: ['catalog'], queryFn: () => api.get<Catalog>('/catalog') });
+  return useQuery({
+    queryKey: ['catalog'],
+    staleTime: 5 * 60_000,
+    queryFn: () => api.get<Catalog>('/catalog'),
+  });
 }
 
 function useInvalidateCatalog() {

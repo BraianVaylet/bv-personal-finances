@@ -6,7 +6,7 @@ import { BarChart } from '../components/BarChart';
 import { DonutChart, type DonutSlice } from '../components/DonutChart';
 import { MoneyText } from '../components/MoneyText';
 import { StatTile } from '../components/StatTile';
-import { Card, EmptyState, Spinner } from '../components/ui';
+import { Card, EmptyState, Skeleton } from '../components/ui';
 import { useCatalog } from '../hooks/useCatalog';
 import { useMonths, useSelectedMonth } from '../hooks/useMonths';
 import { useByCategory } from '../hooks/useReports';
@@ -16,9 +16,40 @@ import { useTrend } from '../hooks/useTrend';
 const PALETTE = ['#C96442', '#30A46C', '#0091FF', '#8E4EC6', '#12A594', '#F5A623', '#7B8497'];
 const monthShort = (ym: string) => `${ym.slice(5)}/${ym.slice(2, 4)}`;
 
+/** Placeholder de KPIs + gráficos con la misma estructura que el contenido real. */
+function DashboardSkeleton() {
+  return (
+    <>
+      <div className="grid grid-cols-1 gap-3">
+        {['Ingresos', 'Gastos', 'Resto', 'Tarjeta (próx. mes)'].map((label) => (
+          <Card key={label} className="flex items-center justify-between gap-3 p-4">
+            <p className="text-muted text-sm">{label}</p>
+            <div className="flex flex-col items-end gap-1.5">
+              <Skeleton className="h-5 w-28" />
+              <Skeleton className="h-3 w-20" />
+            </div>
+          </Card>
+        ))}
+      </div>
+      <section className="space-y-2">
+        <h2 className="font-semibold text-fg">Gastos por categoría (ARS)</h2>
+        <Card>
+          <Skeleton className="mx-auto h-40 w-40 rounded-full" />
+        </Card>
+      </section>
+      <section className="space-y-2">
+        <h2 className="font-semibold text-fg">Gastos mes a mes (ARS)</h2>
+        <Card>
+          <Skeleton className="h-40 w-full" />
+        </Card>
+      </section>
+    </>
+  );
+}
+
 export function Dashboard() {
   const [month] = useSelectedMonth();
-  const { data: months } = useMonths();
+  const { data: months, isPending: monthsPending } = useMonths();
   const monthExists = months?.some((m) => m.yearMonth === month) ?? false;
   const { data: catalog } = useCatalog();
   const { data: summary } = useSummary(month, monthExists);
@@ -57,7 +88,9 @@ export function Dashboard() {
         </div>
       </header>
 
-      {!monthExists ? (
+      {monthsPending ? (
+        <DashboardSkeleton />
+      ) : !monthExists ? (
         <EmptyState
           title="Mes sin crear"
           description="Creá este mes desde el inicio."
@@ -68,7 +101,7 @@ export function Dashboard() {
           }
         />
       ) : !summary ? (
-        <Spinner />
+        <DashboardSkeleton />
       ) : (
         <>
           <div className="grid grid-cols-1 gap-3">

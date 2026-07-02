@@ -5,15 +5,33 @@ import { Link } from 'react-router-dom';
 import { DollarSaleForm } from '../components/DollarSaleForm';
 import { IncomeForm } from '../components/IncomeForm';
 import { MoneyText } from '../components/MoneyText';
-import { Alert, Button, Card, EmptyState, Spinner } from '../components/ui';
+import { Alert, Button, Card, EmptyState, SkeletonRows } from '../components/ui';
 import { useCatalog } from '../hooks/useCatalog';
 import { useDollarSales } from '../hooks/useDollarSales';
 import { useIncomes } from '../hooks/useIncomes';
 import { useMonths, useSelectedMonth } from '../hooks/useMonths';
 
+/** Placeholder de las tres secciones mientras cargan meses o ingresos. */
+function IncomesSkeleton() {
+  return (
+    <>
+      {['Sueldos', 'Otros ingresos', 'Venta de dólares'].map((title) => (
+        <section key={title} className="space-y-2">
+          <div className="flex h-9 items-center">
+            <h2 className="font-semibold text-fg">{title}</h2>
+          </div>
+          <Card className="p-0">
+            <SkeletonRows rows={2} />
+          </Card>
+        </section>
+      ))}
+    </>
+  );
+}
+
 export function Incomes() {
   const [month] = useSelectedMonth();
-  const { data: months } = useMonths();
+  const { data: months, isPending: monthsPending } = useMonths();
   const currentMonth = months?.find((m) => m.yearMonth === month);
   const monthExists = !!currentMonth;
   const monthClosed = currentMonth?.status === 'closed';
@@ -58,7 +76,9 @@ export function Incomes() {
         </div>
       </header>
 
-      {!monthExists ? (
+      {monthsPending ? (
+        <IncomesSkeleton />
+      ) : !monthExists ? (
         <EmptyState
           title="Mes sin crear"
           description="Creá este mes desde el inicio."
@@ -69,7 +89,7 @@ export function Incomes() {
           }
         />
       ) : isLoading ? (
-        <Spinner />
+        <IncomesSkeleton />
       ) : (
         <>
           {monthClosed && (

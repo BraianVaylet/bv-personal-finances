@@ -1,4 +1,6 @@
 import { Hono } from 'hono';
+import { compress } from 'hono/compress';
+import { etag } from 'hono/etag';
 import { env } from './lib/env';
 import { errorHandler } from './middleware/error';
 import { rateLimit } from './middleware/rateLimit';
@@ -21,11 +23,15 @@ import type { AppEnv } from './types';
 /** Crea la app Hono con middleware + rutas bajo /api. Sin I/O (testeable). */
 export function createApp(): Hono<AppEnv> {
   const app = new Hono<AppEnv>();
+  // gzip para API + estáticos (solo si el cliente manda Accept-Encoding).
+  app.use('*', compress());
   app.use('*', securityHeaders);
   app.onError(errorHandler);
 
   const services = createServices();
   const api = new Hono<AppEnv>();
+  // ETag: respuestas repetidas devuelven 304 sin body (ahorra ancho de banda móvil).
+  api.use('*', etag());
 
   // Rate limit a auth (fuerza bruta). Desactivado en tests.
   if (env.NODE_ENV !== 'test') {

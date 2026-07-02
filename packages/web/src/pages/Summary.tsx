@@ -3,14 +3,33 @@ import { ArrowLeft } from 'lucide-react';
 import { type FormEvent, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AmountInput, minorToInput } from '../components/AmountInput';
-import { SummaryCard } from '../components/SummaryCard';
-import { Button, Card, EmptyState, FieldError, Label, Spinner } from '../components/ui';
+import { SummaryCard, SummaryCardSkeleton } from '../components/SummaryCard';
+import { Button, Card, EmptyState, FieldError, Label, Skeleton } from '../components/ui';
 import { useMonths, useSelectedMonth, useUpdateMonth } from '../hooks/useMonths';
 import { useSummary } from '../hooks/useSummary';
 
+/** Placeholder de la página completa: tabla resumen + formulario de resto manual. */
+function SummarySkeleton() {
+  return (
+    <>
+      <SummaryCardSkeleton />
+      <Card className="space-y-3">
+        <Skeleton className="h-5 w-32" />
+        <Skeleton className="h-4 w-full" />
+        <div className="flex gap-3">
+          <Skeleton className="h-11 flex-1 rounded-lg" />
+          <Skeleton className="h-11 flex-1 rounded-lg" />
+        </div>
+        <Skeleton className="h-11 w-full rounded-lg" />
+      </Card>
+      <Skeleton className="h-11 w-full rounded-lg" />
+    </>
+  );
+}
+
 export function Summary() {
   const [month] = useSelectedMonth();
-  const { data: months } = useMonths();
+  const { data: months, isPending: monthsPending } = useMonths();
   const current = months?.find((m) => m.yearMonth === month);
   const monthExists = !!current;
   const { data: summary, isLoading } = useSummary(month, monthExists);
@@ -52,7 +71,9 @@ export function Summary() {
         </div>
       </header>
 
-      {!monthExists ? (
+      {monthsPending ? (
+        <SummarySkeleton />
+      ) : !monthExists ? (
         <EmptyState
           title="Mes sin crear"
           description="Creá este mes desde el inicio."
@@ -63,7 +84,7 @@ export function Summary() {
           }
         />
       ) : isLoading || !summary ? (
-        <Spinner />
+        <SummarySkeleton />
       ) : (
         <>
           <SummaryCard summary={summary} />

@@ -7,4 +7,6 @@ export { FieldError } from './FieldError';
 export { Input } from './Input';
 export { Label } from './Label';
 export { Modal } from './Modal';
+export { PageLoader } from './PageLoader';
+export { Skeleton, SkeletonList, SkeletonRows } from './Skeleton';
 export { Spinner } from './Spinner';
