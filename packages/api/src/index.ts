@@ -1,11 +1,18 @@
 // Punto de entrada: conecta Mongo, levanta Hono (API + FE estático).
 import 'dotenv/config'; // carga packages/api/.env en local (en prod usa env del host)
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { serve } from '@hono/node-server';
 import { serveStatic } from '@hono/node-server/serve-static';
 import { createApp } from './app';
 import { connectDb } from './db/connection';
 import { ensureIndexes } from './db/models';
 import { env } from './lib/env';
+
+// Versión del package.json (../ desde src/) para el log de arranque.
+const { version } = JSON.parse(
+  readFileSync(fileURLToPath(new URL('../package.json', import.meta.url)), 'utf-8'),
+) as { version: string };
 
 async function main(): Promise<void> {
   await connectDb();
@@ -39,7 +46,7 @@ async function main(): Promise<void> {
   );
 
   serve({ fetch: app.fetch, port: env.PORT }, (info) => {
-    console.log(`@bv/api escuchando en http://localhost:${info.port} (${env.NODE_ENV})`);
+    console.log(`@bv/api v${version} escuchando en http://localhost:${info.port} (${env.NODE_ENV})`);
   });
 }
 

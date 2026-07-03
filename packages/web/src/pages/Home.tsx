@@ -154,6 +154,8 @@ export function Home() {
           </div>
         </Card>
       </Link>
+
+      <footer className="mt-auto pt-2 text-center text-dim text-xs">v{__APP_VERSION__}</footer>
     </main>
   );
 }
