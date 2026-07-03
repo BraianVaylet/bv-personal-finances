@@ -9,6 +9,7 @@ import { Alert, EmptyState, Input, Skeleton, SkeletonList } from '../components/
 import { useCatalog } from '../hooks/useCatalog';
 import { useExpenses } from '../hooks/useExpenses';
 import { useMonths, useSelectedMonth } from '../hooks/useMonths';
+import { cn } from '../lib/cn';
 
 export function Expenses() {
   const [month] = useSelectedMonth();
@@ -162,6 +163,8 @@ export function Expenses() {
                 const sub = e.subcategoryId ? subById.get(e.subcategoryId) : null;
                 const card = e.cardId ? cardById.get(e.cardId) : null;
                 const member = memberByKey.get(e.paidBy);
+                // Crédito: se paga el mes siguiente, se atenúa para distinguirlo.
+                const isCredit = methodByKey.get(e.paymentMethod)?.requiresCard ?? false;
                 return (
                   <li key={e.id}>
                     <button
@@ -169,11 +172,24 @@ export function Expenses() {
                       onClick={() => !monthClosed && openEdit(e)}
                       className="flex w-full items-center gap-3 px-4 py-3 text-left hover:bg-surface-2"
                     >
-                      <span className="text-lg">{cat?.emoji ?? '💸'}</span>
+                      <span className={cn('text-lg', isCredit && 'opacity-60')}>
+                        {cat?.emoji ?? '💸'}
+                      </span>
                       <div className="min-w-0 flex-1">
-                        <p className="truncate text-fg">{cat?.label ?? 'Categoría'}</p>
+                        <div className="flex items-center gap-2">
+                          <p className={cn('truncate', isCredit ? 'text-muted' : 'text-fg')}>
+                            {cat?.label ?? 'Categoría'}
+                          </p>
+                          {isCredit && (
+                            <span className="shrink-0 rounded bg-surface-2 px-1.5 py-0.5 font-medium text-[10px] text-muted uppercase tracking-wide">
+                              crédito
+                            </span>
+                          )}
+                        </div>
                         {sub && (
-                          <p className="truncate text-muted text-xs">
+                          <p
+                            className={cn('truncate text-xs', isCredit ? 'text-dim' : 'text-muted')}
+                          >
                             {sub.emoji ? `${sub.emoji} ` : ''}
                             {sub.label}
                           </p>
@@ -194,7 +210,7 @@ export function Expenses() {
                       <MoneyText
                         amount={e.amount}
                         currency={e.currency}
-                        className="font-medium text-fg"
+                        className={cn('font-medium', isCredit ? 'text-muted' : 'text-fg')}
                       />
                     </button>
                   </li>

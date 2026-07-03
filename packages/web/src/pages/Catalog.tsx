@@ -1,6 +1,6 @@
 import type { Category, CreditCard, Group, PaymentMethodDef, Subcategory } from '@bv/shared';
 import { Archive, ArchiveRestore, ArrowLeft, Pencil, Plus, Trash2 } from 'lucide-react';
-import { type FormEvent, useState } from 'react';
+import { type FormEvent, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { GroupForm } from '../components/GroupForm';
 import {
@@ -69,6 +69,11 @@ export function Catalog() {
       {tab === 'groups' && <GroupsSection />}
     </main>
   );
+}
+
+/** Orden alfabético (locale es, insensible a mayúsculas/acentos) por un campo texto. */
+function sortByText<T>(arr: T[], key: (t: T) => string): T[] {
+  return [...arr].sort((a, b) => key(a).localeCompare(key(b), 'es', { sensitivity: 'base' }));
 }
 
 /** Placeholder de una sección de catálogo: botón "Nuevo" + filas fantasma. */
@@ -144,7 +149,7 @@ function PaymentMethodsSection() {
       </div>
       <Card>
         {list.data && list.data.length > 0 ? (
-          list.data.map((pm) => (
+          sortByText(list.data, (m) => m.label).map((pm) => (
             <Row
               key={pm.id}
               emoji={pm.emoji}
@@ -239,7 +244,7 @@ function GroupsSection() {
       </div>
       <Card>
         {groups && groups.length > 0 ? (
-          groups.map((g) => (
+          sortByText(groups, (g) => g.name).map((g) => (
             <div
               key={g.id}
               className="flex items-center gap-3 border-border border-b py-2 last:border-0"
@@ -302,6 +307,7 @@ function Row({
   emoji,
   label,
   archived,
+  meta,
   onEdit,
   onArchive,
   onDelete,
@@ -309,6 +315,7 @@ function Row({
   emoji?: string | null;
   label: string;
   archived: boolean;
+  meta?: string;
   onEdit: () => void;
   onArchive: () => void;
   onDelete: () => void;
@@ -316,7 +323,10 @@ function Row({
   return (
     <div className="flex items-center gap-3 border-border border-b py-2 last:border-0">
       <span className="text-lg">{emoji ?? ''}</span>
-      <span className={cn('flex-1 text-fg', archived && 'text-dim line-through')}>{label}</span>
+      <span className={cn('flex-1 truncate text-fg', archived && 'text-dim line-through')}>
+        {label}
+      </span>
+      {meta && <span className="shrink-0 text-dim text-xs">{meta}</span>}
       {archived && <span className="text-dim text-xs">archivada</span>}
       <button
         type="button"
@@ -349,9 +359,19 @@ function Row({
 // ── Categorías ──
 function CategoriesSection() {
   const { list, create, update, archive, remove } = useCategoriesAdmin();
+  const { data: catalog } = useCatalog();
   const [editing, setEditing] = useState<Category | null>(null);
   const [creating, setCreating] = useState(false);
   const [toDelete, setToDelete] = useState<Category | null>(null);
+
+  // Subcategorías (no archivadas) por categoría, para el conteo de cada fila.
+  const subCountByCat = useMemo(() => {
+    const m = new Map<string, number>();
+    for (const s of catalog?.subcategories ?? []) {
+      m.set(s.categoryId, (m.get(s.categoryId) ?? 0) + 1);
+    }
+    return m;
+  }, [catalog]);
 
   const [label, setLabel] = useState('');
   const [emoji, setEmoji] = useState('');
@@ -393,20 +413,24 @@ function CategoriesSection() {
       </div>
       <Card>
         {list.data && list.data.length > 0 ? (
-          list.data.map((cat) => (
-            <Row
-              key={cat.id}
-              emoji={cat.emoji}
-              label={cat.label}
-              archived={cat.archivedAt !== null}
-              onEdit={() => openEdit(cat)}
-              onArchive={() => archive.mutate({ id: cat.id, archived: cat.archivedAt === null })}
-              onDelete={() => {
-                remove.reset();
-                setToDelete(cat);
-              }}
-            />
-          ))
+          sortByText(list.data, (c) => c.label).map((cat) => {
+            const n = subCountByCat.get(cat.id) ?? 0;
+            return (
+              <Row
+                key={cat.id}
+                emoji={cat.emoji}
+                label={cat.label}
+                archived={cat.archivedAt !== null}
+                meta={n > 0 ? `${n} subcat.` : undefined}
+                onEdit={() => openEdit(cat)}
+                onArchive={() => archive.mutate({ id: cat.id, archived: cat.archivedAt === null })}
+                onDelete={() => {
+                  remove.reset();
+                  setToDelete(cat);
+                }}
+              />
+            );
+          })
         ) : (
           <EmptyState title="Sin categorías" description="Creá la primera." />
         )}
@@ -525,7 +549,7 @@ function SubcategoriesSection() {
         {list.isLoading ? (
           <ListRowsSkeleton />
         ) : list.data && list.data.length > 0 ? (
-          list.data.map((sub) => (
+          sortByText(list.data, (s) => s.label).map((sub) => (
             <Row
               key={sub.id}
               emoji={sub.emoji}
@@ -625,7 +649,7 @@ function CardsSection() {
       </div>
       <Card>
         {list.data && list.data.length > 0 ? (
-          list.data.map((card) => (
+          sortByText(list.data, (c) => c.label).map((card) => (
             <Row
               key={card.id}
               emoji="💳"
