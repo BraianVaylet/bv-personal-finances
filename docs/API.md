@@ -1,5 +1,8 @@
 # API — BV Personal Finances
 
+> **Docs interactivas:** `GET /api/docs` (Swagger UI) · spec en `GET /api/openapi.json`.
+> **Postman/curl:** ver [API_CLIENTS.md](API_CLIENTS.md) y [postman/](postman/).
+
 Base `/api`. JSON. **Auth por cookie de sesión**; toda **mutación** (POST/PATCH/
 DELETE) exige header `x-csrf-token`. Validación con **Zod `.strict()`** (rechaza
 campos desconocidos). Errores con forma:

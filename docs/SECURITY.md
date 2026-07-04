@@ -45,9 +45,13 @@ registro** además de alias + password.
 
 ## 4. Cabeceras y transporte
 
-- HTTPS forzado (Railway lo provee). HSTS.
-- Cabeceras de seguridad (CSP básica, `X-Content-Type-Options`, `Referrer-Policy`,
-  `X-Frame-Options`) en middleware `security` (portar de archery).
+- HTTPS forzado (Railway lo provee). **HSTS** (180 días, solo en prod) en el
+  middleware `security`.
+- Cabeceras aplicadas: `X-Content-Type-Options`, `Referrer-Policy`,
+  `X-Frame-Options`, `Permissions-Policy` (`middleware/security.ts`).
+- **CSP pendiente** (deuda consciente): el anti-FOUC de `index.html` es un script
+  inline; una CSP estricta requiere hash del script generado por el build. Si se
+  agrega, probar que no rompa PWA ni Swagger UI (`/api/docs` usa CDN).
 - **Mismo origen** (el BE sirve el FE) → sin CORS abierto. Si se separan repos
   (futuro), CORS con allowlist de la URL del FE.
 
@@ -62,11 +66,14 @@ Variables de entorno (`.env.example`, **nunca** commitear `.env`):
 
 ```
 MONGODB_URI=...
-SESSION_SECRET=...           # firma/derivación de tokens de sesión
 REGISTER_TOKENS=tok1,tok2    # registro
 MAX_USERS=2
 NODE_ENV=production
 ```
+
+> `SESSION_SECRET` se eliminó: los tokens de sesión son aleatorios y se guarda
+> solo su `sha256` en la DB — no hay nada que firmar. Si existe en Railway, se
+> ignora (borrala cuando quieras).
 
 En Railway se cargan como **variables del servicio** (no en el repo).
 

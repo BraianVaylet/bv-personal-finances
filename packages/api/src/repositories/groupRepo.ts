@@ -1,5 +1,6 @@
 import type { Group, GroupSelector } from '@bv/shared';
 import { Group as GroupModel } from '../db/models';
+import { cleanPatch } from '../lib/patch';
 
 // biome-ignore lint/suspicious/noExplicitAny: docs lean de Mongoose
 function toGroup(d: any): Group {
@@ -36,9 +37,7 @@ export function createGroupRepo() {
       return toGroup(d);
     },
     async update(id: string, patch: Record<string, unknown>): Promise<Group | null> {
-      const clean: Record<string, unknown> = {};
-      for (const [k, v] of Object.entries(patch)) if (v !== undefined) clean[k] = v;
-      const d = await GroupModel.findByIdAndUpdate(id, clean, { new: true }).lean();
+      const d = await GroupModel.findByIdAndUpdate(id, cleanPatch(patch), { new: true }).lean();
       return d ? toGroup(d) : null;
     },
     async remove(id: string): Promise<boolean> {

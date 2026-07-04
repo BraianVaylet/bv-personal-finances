@@ -1,5 +1,6 @@
 import type { RecurringExpense } from '@bv/shared';
 import { RecurringExpense as RecurringModel } from '../db/models';
+import { cleanPatch } from '../lib/patch';
 
 // biome-ignore lint/suspicious/noExplicitAny: docs lean de Mongoose
 function toRecurring(d: any): RecurringExpense {
@@ -33,9 +34,7 @@ export function createRecurringRepo() {
       return toRecurring(d);
     },
     async update(id: string, patch: Record<string, unknown>): Promise<RecurringExpense | null> {
-      const clean: Record<string, unknown> = {};
-      for (const [k, v] of Object.entries(patch)) if (v !== undefined) clean[k] = v;
-      const d = await RecurringModel.findByIdAndUpdate(id, clean, { new: true }).lean();
+      const d = await RecurringModel.findByIdAndUpdate(id, cleanPatch(patch), { new: true }).lean();
       return d ? toRecurring(d) : null;
     },
     async remove(id: string): Promise<boolean> {

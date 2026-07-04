@@ -1,6 +1,7 @@
 import type { CardTotal, CategoryTotal, Expense, GroupSelector, TagTotal } from '@bv/shared';
-import mongoose from 'mongoose';
+import mongoose, { type PipelineStage } from 'mongoose';
 import { Expense as ExpenseModel } from '../db/models';
+import { cleanPatch } from '../lib/patch';
 
 // biome-ignore lint/suspicious/noExplicitAny: docs lean de Mongoose
 function toExpense(d: any): Expense {
@@ -29,14 +30,6 @@ export interface ExpenseFilters {
   paymentMethod?: string;
   tag?: string;
   q?: string;
-}
-
-function cleanPatch<T extends object>(patch: T): Partial<T> {
-  const out: Partial<T> = {};
-  for (const [k, v] of Object.entries(patch)) {
-    if (v !== undefined) (out as Record<string, unknown>)[k] = v;
-  }
-  return out;
 }
 
 export function createExpenseRepo() {
@@ -178,6 +171,41 @@ export function createExpenseRepo() {
         map.set(r._id.ym, acc);
       }
       return map;
+    },
+
+    /**
+     * Suma de varios grupos en UNA sola aggregation ($facet): un facet por grupo.
+     * Evita el N+1 de correr una query por grupo en /months/:ym/groups.
+     */
+    async sumByGroups(
+      yearMonth: string,
+      groups: { id: string; selectors: GroupSelector[] }[],
+    ): Promise<Map<string, { ars: number; usd: number }>> {
+      const totals = new Map<string, { ars: number; usd: number }>();
+      const facets: Record<string, PipelineStage.FacetPipelineStage[]> = {};
+      for (const g of groups) {
+        totals.set(g.id, { ars: 0, usd: 0 });
+        const or = selectorsToOr(g.selectors);
+        // Clave de facet = id del grupo (hex de ObjectId: siempre nombre válido).
+        if (or.length > 0) {
+          facets[g.id] = [
+            { $match: { $or: or } },
+            { $group: { _id: '$currency', total: { $sum: '$amount' } } },
+          ];
+        }
+      }
+      if (Object.keys(facets).length === 0) return totals;
+
+      const [row] = await ExpenseModel.aggregate([{ $match: { yearMonth } }, { $facet: facets }]);
+      for (const [groupId, rows] of Object.entries((row ?? {}) as Record<string, unknown>)) {
+        const acc = totals.get(groupId);
+        if (!acc) continue;
+        for (const r of rows as { _id: string; total: number }[]) {
+          if (r._id === 'ARS') acc.ars = r.total;
+          else if (r._id === 'USD') acc.usd = r.total;
+        }
+      }
+      return totals;
     },
 
     /** Suma de un grupo (selectores → $or) por moneda. */

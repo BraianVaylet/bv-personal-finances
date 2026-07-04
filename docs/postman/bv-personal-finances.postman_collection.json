@@ -1,0 +1,614 @@
+{
+  "info": {
+    "_postman_id": "b7f3a1c0-bvpf-0001-9000-openapi2postman",
+    "name": "BV Personal Finances API",
+    "description": "API de finanzas personales (Hono + MongoDB).\n\n## Flujo de uso\n1. **Auth → Login** (Postman guarda las cookies `bv_session` y `bv_csrf` solo).\n2. **Auth → Get CSRF**: guarda `{{csrfToken}}` automáticamente (script de test).\n3. Cualquier mutación (POST/PATCH/DELETE) ya manda el header `x-csrf-token: {{csrfToken}}`.\n\nImportes SIEMPRE en centavos (enteros). Meses en formato `AAAA-MM` (variable `{{ym}}`).\n\nSpec OpenAPI: `GET {{baseUrl}}/openapi.json` · Swagger UI: `{{baseUrl}}/docs`.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8787/api" },
+    { "key": "csrfToken", "value": "" },
+    { "key": "ym", "value": "2026-07" }
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Login",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "content-type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"alias\": \"braian\",\n  \"password\": \"tu-password\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/login"
+          }
+        },
+        {
+          "name": "Get CSRF",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const token = pm.response.json().csrfToken;",
+                  "pm.collectionVariables.set('csrfToken', token);",
+                  "pm.test('csrfToken guardado', () => pm.expect(token).to.be.a('string'));"
+                ]
+              }
+            }
+          ],
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/auth/csrf" }
+        },
+        { "name": "Me", "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/auth/me" } },
+        {
+          "name": "Alias disponible",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/auth/alias-available?alias=braian",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "alias-available"],
+              "query": [{ "key": "alias", "value": "braian" }]
+            }
+          }
+        },
+        {
+          "name": "Register",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "content-type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"alias\": \"nuevo\",\n  \"password\": \"password-seguro\",\n  \"registerToken\": \"token-de-registro\",\n  \"recoveryQuestion\": \"¿Color favorito?\",\n  \"recoveryAnswer\": \"azul\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/register"
+          }
+        },
+        {
+          "name": "Pregunta de recuperación",
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/auth/recovery/braian" }
+        },
+        {
+          "name": "Reset por recuperación",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "content-type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"alias\": \"braian\",\n  \"answer\": \"azul\",\n  \"newPassword\": \"nueva-password\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/recovery"
+          }
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "x-csrf-token", "value": "{{csrfToken}}" }],
+            "url": "{{baseUrl}}/auth/logout"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Health",
+      "item": [
+        { "name": "Health", "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/health" } }
+      ]
+    },
+    {
+      "name": "Meses",
+      "item": [
+        { "name": "Listar meses", "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/months" } },
+        {
+          "name": "Crear mes",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "content-type", "value": "application/json" },
+              { "key": "x-csrf-token", "value": "{{csrfToken}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"yearMonth\": \"{{ym}}\"\n}" },
+            "url": "{{baseUrl}}/months"
+          }
+        },
+        {
+          "name": "Detalle de mes",
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/months/{{ym}}" }
+        },
+        {
+          "name": "Editar mes (resto manual / cerrar)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "content-type", "value": "application/json" },
+              { "key": "x-csrf-token", "value": "{{csrfToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"restoManualArs\": 150000,\n  \"restoManualUsd\": 0,\n  \"status\": \"open\",\n  \"note\": \"Nota del mes\"\n}"
+            },
+            "url": "{{baseUrl}}/months/{{ym}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Gastos",
+      "item": [
+        {
+          "name": "Listar gastos (con filtros)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/months/{{ym}}/expenses?currency=ARS",
+              "host": ["{{baseUrl}}"],
+              "path": ["months", "{{ym}}", "expenses"],
+              "query": [
+                { "key": "currency", "value": "ARS", "disabled": false },
+                { "key": "categoryId", "value": "", "disabled": true },
+                { "key": "subcategoryId", "value": "", "disabled": true },
+                { "key": "cardId", "value": "", "disabled": true },
+                { "key": "paidBy", "value": "", "disabled": true },
+                { "key": "paymentMethod", "value": "", "disabled": true },
+                { "key": "tag", "value": "", "disabled": true },
+                { "key": "q", "value": "", "disabled": true }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Crear gasto",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "content-type", "value": "application/json" },
+              { "key": "x-csrf-token", "value": "{{csrfToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"date\": 1751558400000,\n  \"categoryId\": \"<ObjectId de categoría>\",\n  \"amount\": 123456,\n  \"currency\": \"ARS\",\n  \"paidBy\": \"braian\",\n  \"paymentMethod\": \"efectivo\",\n  \"description\": \"Cena\"\n}"
+            },
+            "url": "{{baseUrl}}/months/{{ym}}/expenses"
+          }
+        },
+        {
+          "name": "Editar gasto",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "content-type", "value": "application/json" },
+              { "key": "x-csrf-token", "value": "{{csrfToken}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"amount\": 200000,\n  \"tag\": \"super\"\n}" },
+            "url": "{{baseUrl}}/expenses/<id>"
+          }
+        },
+        {
+          "name": "Borrar gasto",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "x-csrf-token", "value": "{{csrfToken}}" }],
+            "url": "{{baseUrl}}/expenses/<id>"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Ingresos",
+      "item": [
+        {
+          "name": "Listar ingresos",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/months/{{ym}}/incomes",
+              "host": ["{{baseUrl}}"],
+              "path": ["months", "{{ym}}", "incomes"],
+              "query": [{ "key": "type", "value": "salary", "disabled": true }]
+            }
+          }
+        },
+        {
+          "name": "Crear ingreso (sueldo)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "content-type", "value": "application/json" },
+              { "key": "x-csrf-token", "value": "{{csrfToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"salary\",\n  \"member\": \"braian\",\n  \"amountArs\": 5000000,\n  \"amountUsd\": 0\n}"
+            },
+            "url": "{{baseUrl}}/months/{{ym}}/incomes"
+          }
+        },
+        {
+          "name": "Crear ingreso (otro)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "content-type", "value": "application/json" },
+              { "key": "x-csrf-token", "value": "{{csrfToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"other\",\n  \"description\": \"Venta usados\",\n  \"amountArs\": 80000,\n  \"amountUsd\": 0\n}"
+            },
+            "url": "{{baseUrl}}/months/{{ym}}/incomes"
+          }
+        },
+        {
+          "name": "Editar ingreso",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "content-type", "value": "application/json" },
+              { "key": "x-csrf-token", "value": "{{csrfToken}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"amountArs\": 5200000\n}" },
+            "url": "{{baseUrl}}/incomes/<id>"
+          }
+        },
+        {
+          "name": "Borrar ingreso",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "x-csrf-token", "value": "{{csrfToken}}" }],
+            "url": "{{baseUrl}}/incomes/<id>"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Venta de dólares",
+      "item": [
+        {
+          "name": "Listar ventas",
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/months/{{ym}}/dollar-sales" }
+        },
+        {
+          "name": "Crear venta",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "content-type", "value": "application/json" },
+              { "key": "x-csrf-token", "value": "{{csrfToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"date\": 1751558400000,\n  \"usdAmount\": 10000,\n  \"arsObtained\": 1250000,\n  \"note\": \"Venta banco\"\n}"
+            },
+            "url": "{{baseUrl}}/months/{{ym}}/dollar-sales"
+          }
+        },
+        {
+          "name": "Editar venta",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "content-type", "value": "application/json" },
+              { "key": "x-csrf-token", "value": "{{csrfToken}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"arsObtained\": 1300000\n}" },
+            "url": "{{baseUrl}}/dollar-sales/<id>"
+          }
+        },
+        {
+          "name": "Borrar venta",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "x-csrf-token", "value": "{{csrfToken}}" }],
+            "url": "{{baseUrl}}/dollar-sales/<id>"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Resumen y reportes",
+      "item": [
+        {
+          "name": "Resumen del mes",
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/months/{{ym}}/summary" }
+        },
+        {
+          "name": "Por categoría",
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/months/{{ym}}/by-category" }
+        },
+        {
+          "name": "Por tarjeta",
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/months/{{ym}}/by-card" }
+        },
+        {
+          "name": "Por tag",
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/months/{{ym}}/by-tag" }
+        },
+        {
+          "name": "Grupos del mes",
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/months/{{ym}}/groups" }
+        },
+        {
+          "name": "Un grupo del mes",
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/months/{{ym}}/groups/<id>" }
+        },
+        {
+          "name": "Tendencia histórica",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/reports/trend?from=2026-01&to={{ym}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["reports", "trend"],
+              "query": [
+                { "key": "from", "value": "2026-01" },
+                { "key": "to", "value": "{{ym}}" }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Grupos (definiciones)",
+      "item": [
+        { "name": "Listar grupos", "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/groups" } },
+        {
+          "name": "Crear grupo",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "content-type", "value": "application/json" },
+              { "key": "x-csrf-token", "value": "{{csrfToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Vacaciones\",\n  \"emoji\": \"🏖️\",\n  \"selectors\": [\n    { \"type\": \"tag\", \"value\": \"vacaciones-bariloche\" }\n  ]\n}"
+            },
+            "url": "{{baseUrl}}/groups"
+          }
+        },
+        {
+          "name": "Editar grupo",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "content-type", "value": "application/json" },
+              { "key": "x-csrf-token", "value": "{{csrfToken}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Vacaciones 2026\"\n}" },
+            "url": "{{baseUrl}}/groups/<id>"
+          }
+        },
+        {
+          "name": "Borrar grupo",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "x-csrf-token", "value": "{{csrfToken}}" }],
+            "url": "{{baseUrl}}/groups/<id>"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Recurrentes",
+      "item": [
+        {
+          "name": "Listar recurrentes",
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/recurring" }
+        },
+        {
+          "name": "Crear recurrente",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "content-type", "value": "application/json" },
+              { "key": "x-csrf-token", "value": "{{csrfToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"categoryId\": \"<ObjectId de categoría>\",\n  \"amount\": 450000,\n  \"currency\": \"ARS\",\n  \"description\": \"Alquiler\",\n  \"paidBy\": \"braian\",\n  \"paymentMethod\": \"debito\",\n  \"active\": true\n}"
+            },
+            "url": "{{baseUrl}}/recurring"
+          }
+        },
+        {
+          "name": "Editar recurrente",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "content-type", "value": "application/json" },
+              { "key": "x-csrf-token", "value": "{{csrfToken}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"active\": false\n}" },
+            "url": "{{baseUrl}}/recurring/<id>"
+          }
+        },
+        {
+          "name": "Borrar recurrente",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "x-csrf-token", "value": "{{csrfToken}}" }],
+            "url": "{{baseUrl}}/recurring/<id>"
+          }
+        },
+        {
+          "name": "Aplicar recurrentes al mes",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "x-csrf-token", "value": "{{csrfToken}}" }],
+            "url": "{{baseUrl}}/months/{{ym}}/apply-recurring"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Catálogo",
+      "item": [
+        {
+          "name": "Catálogo completo",
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/catalog" }
+        },
+        {
+          "name": "Listar categorías",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/categories",
+              "host": ["{{baseUrl}}"],
+              "path": ["categories"],
+              "query": [{ "key": "includeArchived", "value": "true", "disabled": true }]
+            }
+          }
+        },
+        {
+          "name": "Crear categoría",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "content-type", "value": "application/json" },
+              { "key": "x-csrf-token", "value": "{{csrfToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"label\": \"Supermercado\",\n  \"emoji\": \"🛒\",\n  \"color\": \"#C96442\"\n}"
+            },
+            "url": "{{baseUrl}}/categories"
+          }
+        },
+        {
+          "name": "Editar categoría",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "content-type", "value": "application/json" },
+              { "key": "x-csrf-token", "value": "{{csrfToken}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"label\": \"Súper\"\n}" },
+            "url": "{{baseUrl}}/categories/<id>"
+          }
+        },
+        {
+          "name": "Archivar categoría",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "content-type", "value": "application/json" },
+              { "key": "x-csrf-token", "value": "{{csrfToken}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"archived\": true\n}" },
+            "url": "{{baseUrl}}/categories/<id>/archive"
+          }
+        },
+        {
+          "name": "Borrar categoría",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "x-csrf-token", "value": "{{csrfToken}}" }],
+            "url": "{{baseUrl}}/categories/<id>"
+          }
+        },
+        {
+          "name": "Listar subcategorías",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/subcategories",
+              "host": ["{{baseUrl}}"],
+              "path": ["subcategories"],
+              "query": [
+                { "key": "categoryId", "value": "", "disabled": true },
+                { "key": "includeArchived", "value": "true", "disabled": true }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Crear subcategoría",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "content-type", "value": "application/json" },
+              { "key": "x-csrf-token", "value": "{{csrfToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"categoryId\": \"<ObjectId de categoría>\",\n  \"label\": \"Verdulería\"\n}"
+            },
+            "url": "{{baseUrl}}/subcategories"
+          }
+        },
+        {
+          "name": "Listar tarjetas",
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/cards" }
+        },
+        {
+          "name": "Crear tarjeta",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "content-type", "value": "application/json" },
+              { "key": "x-csrf-token", "value": "{{csrfToken}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"label\": \"Visa Galicia\",\n  \"brand\": \"Visa\"\n}" },
+            "url": "{{baseUrl}}/cards"
+          }
+        },
+        {
+          "name": "Listar miembros",
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/members" }
+        },
+        {
+          "name": "Editar miembro",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "content-type", "value": "application/json" },
+              { "key": "x-csrf-token", "value": "{{csrfToken}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"label\": \"Braian\",\n  \"color\": \"#C96442\"\n}" },
+            "url": "{{baseUrl}}/members/braian"
+          }
+        },
+        {
+          "name": "Listar medios de pago",
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/payment-methods" }
+        },
+        {
+          "name": "Crear medio de pago",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "content-type", "value": "application/json" },
+              { "key": "x-csrf-token", "value": "{{csrfToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"label\": \"Ualá\",\n  \"emoji\": \"💳\",\n  \"requiresCard\": false\n}"
+            },
+            "url": "{{baseUrl}}/payment-methods"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Export",
+      "item": [
+        {
+          "name": "Exportar CSV del mes",
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/months/{{ym}}/export.csv" }
+        }
+      ]
+    }
+  ]
+}

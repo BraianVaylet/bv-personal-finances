@@ -18,15 +18,15 @@ export function createReportService(
     byCard: (yearMonth: string): Promise<CardTotal[]> => expenses.totalsByCard(yearMonth),
     byTag: (yearMonth: string): Promise<TagTotal[]> => expenses.totalsByTag(yearMonth),
 
-    /** Evalúa todos los grupos configurados para el mes. */
+    /** Evalúa todos los grupos configurados para el mes (una sola aggregation). */
     async groups(yearMonth: string): Promise<GroupTotal[]> {
       const defs = await groups.list();
-      return Promise.all(
-        defs.map(async (g) => {
-          const { ars, usd } = await expenses.sumByGroup(yearMonth, g.selectors);
-          return { id: g.id, name: g.name, emoji: g.emoji, ars, usd };
-        }),
-      );
+      if (defs.length === 0) return [];
+      const totals = await expenses.sumByGroups(yearMonth, defs);
+      return defs.map((g) => {
+        const t = totals.get(g.id) ?? { ars: 0, usd: 0 };
+        return { id: g.id, name: g.name, emoji: g.emoji, ars: t.ars, usd: t.usd };
+      });
     },
 
     async group(yearMonth: string, id: string): Promise<GroupTotal> {

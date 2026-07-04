@@ -1,3 +1,4 @@
+import { yearMonthSchema } from '@bv/shared';
 import type { Context } from 'hono';
 import { isValidObjectId } from 'mongoose';
 import type { ZodTypeAny, z } from 'zod';
@@ -9,11 +10,11 @@ export function parseObjectId(value: string | undefined): string {
   return value;
 }
 
-/** Valida un parámetro de mes (AAAA-MM). */
+/** Valida un parámetro de mes (AAAA-MM) con el schema compartido FE/BE. */
 export function parseYearMonth(value: string | undefined): string {
-  if (!value || !/^\d{4}-(0[1-9]|1[0-2])$/.test(value))
-    throw validationError('Mes inválido (AAAA-MM).');
-  return value;
+  const parsed = yearMonthSchema.safeParse(value);
+  if (!parsed.success) throw validationError('Mes inválido (AAAA-MM).');
+  return parsed.data;
 }
 
 /** Parsea y valida el body JSON con un schema Zod; arma 422 uniforme. */

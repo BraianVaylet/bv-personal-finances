@@ -60,7 +60,6 @@ En el servicio → pestaña **Variables** → agregar:
 | Variable | Valor | Notas |
 |---|---|---|
 | `MONGODB_URI` | `mongodb+srv://…/bv_finances?...` | el string de Atlas del paso 1 |
-| `SESSION_SECRET` | (generar) | `openssl rand -hex 32` |
 | `REGISTER_TOKENS` | `tok1,tok2` | uno por persona; `openssl rand -hex 16` cada uno |
 | `MAX_USERS` | `2` | tope de cuentas |
 | `NODE_ENV` | `production` | activa cookies `Secure`, cierra registro sin token |
@@ -134,7 +133,7 @@ migración cambia datos, corré el backup antes.
 - [ ] `git push origin main`
 - [ ] Cluster Atlas M0 + usuario + Network Access `0.0.0.0/0`
 - [ ] `MONGODB_URI` con `/bv_finances`
-- [ ] Variables en Railway (`SESSION_SECRET`, `REGISTER_TOKENS`, `MAX_USERS`, `NODE_ENV=production`)
+- [ ] Variables en Railway (`REGISTER_TOKENS`, `MAX_USERS`, `NODE_ENV=production`)
 - [ ] Deploy verde (healthcheck `/api/health`)
 - [ ] Dominio generado
 - [ ] `pnpm db:seed` contra Atlas

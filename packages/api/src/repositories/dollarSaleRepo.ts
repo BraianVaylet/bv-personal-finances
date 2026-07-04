@@ -1,5 +1,6 @@
 import type { DollarSale } from '@bv/shared';
 import { DollarSale as DollarSaleModel } from '../db/models';
+import { cleanPatch } from '../lib/patch';
 
 // biome-ignore lint/suspicious/noExplicitAny: docs lean de Mongoose
 function toDollarSale(d: any): DollarSale {
@@ -50,8 +51,7 @@ export function createDollarSaleRepo() {
     ): Promise<DollarSale | null> {
       const current = await DollarSaleModel.findById(id).lean();
       if (!current) return null;
-      const set: Record<string, unknown> = {};
-      for (const [k, v] of Object.entries(patch)) if (v !== undefined) set[k] = v;
+      const set: Record<string, unknown> = cleanPatch(patch);
       const usd = (set.usdAmount as number) ?? current.usdAmount;
       const ars = (set.arsObtained as number) ?? current.arsObtained;
       set.price = computePrice(usd, ars);

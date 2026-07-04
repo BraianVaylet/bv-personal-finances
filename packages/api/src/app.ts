@@ -7,6 +7,7 @@ import { rateLimit } from './middleware/rateLimit';
 import { securityHeaders } from './middleware/security';
 import { authRoutes } from './routes/auth';
 import { catalogRoutes } from './routes/catalog';
+import { docsRoutes } from './routes/docs';
 import { dollarSaleRoutes } from './routes/dollarSales';
 import { expenseRoutes } from './routes/expenses';
 import { exportRoutes } from './routes/export';
@@ -46,6 +47,7 @@ export function createApp(): Hono<AppEnv> {
   }
 
   api.route('/health', health);
+  api.route('/', docsRoutes()); // /docs (Swagger UI) + /openapi.json
   api.route('/auth', authRoutes(services));
   api.route('/', catalogRoutes(services)); // /catalog, /categories, /subcategories, /cards, /members
   api.route('/', monthRoutes(services)); // /months

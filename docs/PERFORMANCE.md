@@ -34,6 +34,10 @@ Railway, las métricas de CPU/RAM/latencia del servicio.
 | API | ETag en `/api/*`: respuestas repetidas → `304` sin body | `api/src/app.ts` |
 | API | `Cache-Control: immutable` 1 año para `/assets/*` (nombres con hash); `no-cache` para `index.html`/`sw.js` | `api/src/index.ts` |
 | API | Queries independientes en paralelo | `services/summaryService.ts`, `reportService.ts` |
+| API | **Cache de sesiones en memoria (TTL 60s)**: sin él, cada request autenticado paga un round-trip a Atlas solo para validar la cookie | `repositories/sessionRepo.ts` |
+| API | **Grupos en una sola aggregation (`$facet`)** en vez de una query por grupo | `expenseRepo.sumByGroups` |
+| API | **Prod compilado**: `esbuild` → `node dist/index.js` (antes `tsx` transpilaba en cada boot: arranque más lento y más RAM) | `packages/api/package.json`, `Dockerfile` |
+| API | Cierre ordenado en SIGTERM (deploys de Railway no cortan requests en vuelo) | `api/src/index.ts` |
 | DB | Índices compuestos por `yearMonth` en gastos; `unique` en meses; TTL en sesiones | `db/models/*` |
 | DB | Pool acotado: `maxPoolSize 10`, `minPoolSize 1` (socket caliente) | `db/connection.ts` |
 
@@ -48,10 +52,10 @@ Railway, las métricas de CPU/RAM/latencia del servicio.
 2. **No usar App Sleeping.** Para una app de uso diario, el cold start (proceso
    + reconexión a Atlas) se siente. El costo de mantenerla despierta con
    512 MB–1 GB es bajo.
-3. **Compilar la API en el build (propuesta).** Hoy corre con `tsx` (transpila
-   TypeScript al vuelo): arranque más lento y más RAM. Compilar con `tsc` en el
-   Dockerfile y correr `node dist/index.js` baja memoria y acelera el boot
-   (importa en cada deploy/restart).
+3. **Compilar la API en el build — HECHO.** `pnpm --filter @bv/api build`
+   bundlea con esbuild a `dist/index.js` y prod corre `node dist/index.js`
+   (`tsx` queda solo para dev). Menos RAM y boot más rápido en cada
+   deploy/restart.
 4. **Una réplica sola por ahora.** El rate-limit de auth vive en memoria del
    proceso; con 2+ réplicas cada una tiene su contador. Si algún día escalás
    horizontal, movelo a Mongo/Redis.

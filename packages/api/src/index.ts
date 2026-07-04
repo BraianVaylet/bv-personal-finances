@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { serve } from '@hono/node-server';
 import { serveStatic } from '@hono/node-server/serve-static';
 import { createApp } from './app';
-import { connectDb } from './db/connection';
+import { connectDb, disconnectDb } from './db/connection';
 import { ensureIndexes } from './db/models';
 import { env } from './lib/env';
 
@@ -45,9 +45,29 @@ async function main(): Promise<void> {
     }),
   );
 
-  serve({ fetch: app.fetch, port: env.PORT }, (info) => {
-    console.log(`@bv/api v${version} escuchando en http://localhost:${info.port} (${env.NODE_ENV})`);
+  const server = serve({ fetch: app.fetch, port: env.PORT }, (info) => {
+    console.log(
+      `@bv/api v${version} escuchando en http://localhost:${info.port} (${env.NODE_ENV})`,
+    );
   });
+
+  // Cierre ordenado: Railway manda SIGTERM en cada deploy. Sin esto, los
+  // requests en vuelo se cortan y quedan sockets colgados hacia Atlas.
+  const FORCE_EXIT_AFTER_MS = 10_000;
+  let shuttingDown = false;
+  const shutdown = (signal: string): void => {
+    if (shuttingDown) return;
+    shuttingDown = true;
+    console.log(`${signal} recibido: cerrando (deja de aceptar conexiones)…`);
+    setTimeout(() => process.exit(1), FORCE_EXIT_AFTER_MS).unref();
+    server.close(() => {
+      disconnectDb()
+        .catch(() => undefined)
+        .finally(() => process.exit(0));
+    });
+  };
+  process.on('SIGTERM', () => shutdown('SIGTERM'));
+  process.on('SIGINT', () => shutdown('SIGINT'));
 }
 
 main().catch((err) => {

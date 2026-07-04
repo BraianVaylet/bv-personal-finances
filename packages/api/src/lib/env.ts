@@ -14,7 +14,6 @@ export const env = {
   NODE_ENV: process.env.NODE_ENV ?? 'development',
   PORT: num(process.env.PORT, 8787),
   MONGODB_URI: process.env.MONGODB_URI ?? 'mongodb://127.0.0.1:27017/bv_finances',
-  SESSION_SECRET: process.env.SESSION_SECRET ?? 'dev-insecure-change-me',
   SESSION_TTL_DAYS: num(process.env.SESSION_TTL_DAYS, 30),
   COOKIE_SECURE: bool(process.env.COOKIE_SECURE, false),
   REGISTER_TOKENS: (process.env.REGISTER_TOKENS ?? '')

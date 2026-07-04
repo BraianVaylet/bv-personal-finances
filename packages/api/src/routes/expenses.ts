@@ -1,17 +1,10 @@
-import { expenseCreateSchema, expenseUpdateSchema, yearMonthSchema } from '@bv/shared';
+import { expenseCreateSchema, expenseUpdateSchema } from '@bv/shared';
 import { Hono } from 'hono';
-import { validationError } from '../lib/errors';
 import { requireAuth, requireCsrf } from '../middleware/auth';
-import { parseBody, parseObjectId } from '../middleware/validate';
+import { parseBody, parseObjectId, parseYearMonth } from '../middleware/validate';
 import type { ExpenseFilters } from '../repositories/expenseRepo';
 import type { Services } from '../services';
 import type { AppEnv } from '../types';
-
-function parseYearMonth(value: string | undefined): string {
-  const parsed = yearMonthSchema.safeParse(value);
-  if (!parsed.success) throw validationError('Mes inválido (AAAA-MM).');
-  return parsed.data;
-}
 
 export function expenseRoutes(services: Services) {
   const r = new Hono<AppEnv>();

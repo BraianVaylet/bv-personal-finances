@@ -1,5 +1,6 @@
 import type { Income } from '@bv/shared';
 import { Income as IncomeModel } from '../db/models';
+import { cleanPatch } from '../lib/patch';
 
 // biome-ignore lint/suspicious/noExplicitAny: docs lean de Mongoose
 function toIncome(d: any): Income {
@@ -50,9 +51,7 @@ export function createIncomeRepo() {
       return docs.map(toIncome);
     },
     async update(id: string, patch: Record<string, unknown>): Promise<Income | null> {
-      const clean: Record<string, unknown> = {};
-      for (const [k, v] of Object.entries(patch)) if (v !== undefined) clean[k] = v;
-      const d = await IncomeModel.findByIdAndUpdate(id, clean, { new: true }).lean();
+      const d = await IncomeModel.findByIdAndUpdate(id, cleanPatch(patch), { new: true }).lean();
       return d ? toIncome(d) : null;
     },
     async remove(id: string): Promise<boolean> {

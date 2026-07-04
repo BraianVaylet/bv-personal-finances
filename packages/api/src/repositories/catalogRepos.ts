@@ -6,18 +6,11 @@ import {
   PaymentMethod as PaymentMethodModel,
   Subcategory as SubcategoryModel,
 } from '../db/models';
+import { cleanPatch } from '../lib/patch';
 import { now } from '../lib/time';
 
 // biome-ignore lint/suspicious/noExplicitAny: docs lean de Mongoose sin tipos generados
 type Lean = any;
-
-function cleanPatch<T extends object>(patch: T): Partial<T> {
-  const out: Partial<T> = {};
-  for (const [k, v] of Object.entries(patch)) {
-    if (v !== undefined) (out as Record<string, unknown>)[k] = v;
-  }
-  return out;
-}
 
 // ── Categorías ──
 function toCategory(d: Lean): Category {

@@ -20,10 +20,10 @@ COPY packages/api/package.json packages/api/
 COPY packages/web/package.json packages/web/
 RUN pnpm install --frozen-lockfile
 
-# ── Build del frontend (genera packages/web/dist) ──
+# ── Build (web → packages/web/dist, api → packages/api/dist) ──
 FROM deps AS build
 COPY . .
-RUN pnpm --filter @bv/web build
+RUN pnpm --filter @bv/web build && pnpm --filter @bv/api build
 
 # ── Runner (slim) ──
 FROM base AS runner
@@ -31,7 +31,8 @@ ENV NODE_ENV=production \
     PORT=8787 \
     WEB_DIST=public
 
-# La API corre con tsx (lee TS directo); Mongoose y @node-rs/argon2 no necesitan toolchain.
+# La API corre compilada (node dist/index.js): boot más rápido y menos RAM que tsx.
+# node_modules se conserva porque el bundle deja externas las deps nativas (argon2, mongoose).
 COPY --from=build /app/node_modules ./node_modules
 COPY --from=build /app/packages ./packages
 COPY --from=build /app/package.json /app/pnpm-workspace.yaml ./

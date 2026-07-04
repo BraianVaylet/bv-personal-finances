@@ -18,7 +18,12 @@ export async function connectDb(uri: string = env.MONGODB_URI): Promise<typeof m
         minPoolSize: 1,
         serverSelectionTimeoutMS: 10_000,
       })
-      .then((m) => m);
+      .catch((err) => {
+        // Si falla, soltar la promise: un próximo connectDb() puede reintentar
+        // (sin esto quedaría cacheada la promise rechazada para siempre).
+        connecting = null;
+        throw err;
+      });
   }
   return connecting;
 }
