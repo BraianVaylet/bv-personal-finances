@@ -1,53 +1,9 @@
-import type { ButtonHTMLAttributes } from 'react';
-import { cn } from '../../lib/cn';
-import { Spinner } from './Spinner';
+import { type ButtonProps, Button as MedanoButton } from '@medano-ui/react';
 
-type Variant = 'primary' | 'secondary' | 'ghost' | 'danger';
-type Size = 'sm' | 'md' | 'lg';
-
-interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: Variant;
-  size?: Size;
-  loading?: boolean;
-}
-
-const VARIANTS: Record<Variant, string> = {
-  primary: 'bg-primary text-on-primary hover:bg-primary-strong',
-  secondary: 'border border-border bg-surface text-fg hover:bg-surface-2',
-  ghost: 'text-fg hover:bg-surface-2',
-  danger: 'bg-danger text-white hover:opacity-90',
-};
-
-const SIZES: Record<Size, string> = {
-  sm: 'h-9 px-3 text-sm',
-  md: 'h-11 px-4 text-sm',
-  lg: 'h-12 px-5 text-base',
-};
-
-export function Button({
-  variant = 'primary',
-  size = 'md',
-  loading = false,
-  disabled,
-  className,
-  children,
-  type = 'button',
-  ...rest
-}: ButtonProps) {
-  return (
-    <button
-      type={type}
-      disabled={disabled || loading}
-      className={cn(
-        'inline-flex items-center justify-center gap-2 rounded-lg font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-60',
-        VARIANTS[variant],
-        SIZES[size],
-        className,
-      )}
-      {...rest}
-    >
-      {loading && <Spinner size={16} />}
-      {children}
-    </button>
-  );
+/**
+ * Adapter sobre medano-ui: mantiene el default legacy type="button" (el
+ * nativo es "submit" y varios callers dependen de no disparar el form).
+ */
+export function Button({ type = 'button', ...rest }: ButtonProps) {
+  return <MedanoButton type={type} {...rest} />;
 }

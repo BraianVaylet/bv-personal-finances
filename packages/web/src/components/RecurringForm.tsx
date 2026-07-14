@@ -6,8 +6,7 @@ import { AmountInput, minorToInput } from './AmountInput';
 import { CurrencyToggle } from './CurrencyToggle';
 import { Button, FieldError, Input, Label, Modal } from './ui';
 
-const SELECT_CLS =
-  'h-11 w-full rounded-lg border border-border bg-surface px-3 text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary';
+const SELECT_CLS = 'medano-field__input w-full';
 
 interface RecurringFormProps {
   open: boolean;

@@ -7,7 +7,7 @@ interface FieldErrorProps {
 export function FieldError({ children, id }: FieldErrorProps) {
   if (!children) return null;
   return (
-    <p id={id} role="alert" className="mt-1 text-danger text-sm">
+    <p id={id} role="alert" className="medano-field__error mt-1">
       {children}
     </p>
   );

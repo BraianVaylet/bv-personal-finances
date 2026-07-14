@@ -5,6 +5,11 @@ interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
   invalid?: boolean;
 }
 
+/**
+ * Input con las clases públicas de medano-ui. La asociación label/error la
+ * hace el caller (patrón legacy con Label + FieldError); el estado inválido
+ * lo estila medano vía [aria-invalid].
+ */
 export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
   { invalid, className, ...rest },
   ref,
@@ -13,12 +18,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
     <input
       ref={ref}
       aria-invalid={invalid || undefined}
-      className={cn(
-        'h-11 w-full rounded-lg border bg-surface px-3 text-fg placeholder:text-dim',
-        'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',
-        invalid ? 'border-danger' : 'border-border',
-        className,
-      )}
+      className={cn('medano-field__input w-full', className)}
       {...rest}
     />
   );

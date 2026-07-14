@@ -520,7 +520,7 @@ function SubcategoriesSection() {
           id="parent"
           value={selected}
           onChange={(e) => setCategoryId(e.target.value)}
-          className="h-11 w-full rounded-lg border border-border bg-surface px-3 text-fg"
+          className="medano-field__input w-full"
         >
           {active.map((c) => (
             <option key={c.id} value={c.id}>
