@@ -127,7 +127,7 @@ export function Expenses() {
             <select
               value={catFilter}
               onChange={(e) => setCatFilter(e.target.value)}
-              className="h-11 rounded-lg border border-border bg-surface px-2 text-fg text-sm"
+              className="medano-field__input text-sm"
             >
               <option value="">Todas</option>
               {(catalog?.categories ?? []).map((c) => (

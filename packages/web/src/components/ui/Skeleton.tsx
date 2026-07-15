@@ -1,12 +1,6 @@
-import type { HTMLAttributes } from 'react';
-import { cn } from '../../lib/cn';
+import { Skeleton } from '@medano-ui/react';
 
-/** Bloque fantasma con pulso. El tamaño se da por className (h-*, w-*). */
-export function Skeleton({ className, ...rest }: HTMLAttributes<HTMLDivElement>) {
-  return (
-    <div aria-hidden className={cn('animate-pulse rounded-md bg-surface-2', className)} {...rest} />
-  );
-}
+export { Skeleton };
 
 function keys(n: number, prefix: string): string[] {
   return Array.from({ length: n }, (_, i) => `${prefix}-${i}`);

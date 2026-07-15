@@ -53,7 +53,7 @@ export function Catalog() {
             type="button"
             onClick={() => setTab(t.key)}
             className={cn(
-              'flex-1 rounded-md py-2 font-medium text-sm transition-colors',
+              'flex-1 rounded-md px-1 py-1.5 font-medium text-xs leading-tight transition-colors',
               tab === t.key ? 'bg-primary text-on-primary' : 'text-muted hover:bg-surface-2',
             )}
           >
@@ -520,7 +520,7 @@ function SubcategoriesSection() {
           id="parent"
           value={selected}
           onChange={(e) => setCategoryId(e.target.value)}
-          className="h-11 w-full rounded-lg border border-border bg-surface px-3 text-fg"
+          className="medano-field__input w-full"
         >
           {active.map((c) => (
             <option key={c.id} value={c.id}>
