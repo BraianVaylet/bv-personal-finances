@@ -53,7 +53,7 @@ export function Catalog() {
             type="button"
             onClick={() => setTab(t.key)}
             className={cn(
-              'flex-1 rounded-md py-2 font-medium text-sm transition-colors',
+              'flex-1 rounded-md px-1 py-1.5 font-medium text-xs leading-tight transition-colors',
               tab === t.key ? 'bg-primary text-on-primary' : 'text-muted hover:bg-surface-2',
             )}
           >

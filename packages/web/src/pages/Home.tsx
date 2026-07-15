@@ -1,12 +1,11 @@
 import { currentYearMonth } from '@bv/shared';
-import { BarChart3, LayoutDashboard, LogOut, Receipt, Repeat, Tags, Wallet } from 'lucide-react';
+import { AppHeader } from '@medano-ui/react';
+import { BarChart3, LayoutDashboard, Receipt, Repeat, Tags, Wallet } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../auth/useAuth';
-import { AccentMenu } from '../components/AccentMenu';
 import { MonthSwitcher } from '../components/MonthSwitcher';
 import { SummaryCard, SummaryCardSkeleton } from '../components/SummaryCard';
-import { ThemeToggle } from '../components/ThemeToggle';
-import { Alert, Button, Card, EmptyState, Skeleton } from '../components/ui';
+import { Alert, Card, EmptyState, Skeleton } from '../components/ui';
 import { useMonths, useSelectedMonth } from '../hooks/useMonths';
 import { useSummary } from '../hooks/useSummary';
 
@@ -30,27 +29,13 @@ export function Home() {
 
   return (
     <main className="mx-auto flex min-h-full max-w-md flex-col gap-5 px-5 py-8">
-      <header className="flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <img src="/icon.svg" alt="BV Finanzas" className="h-10 w-10 rounded-md" />
-          <div>
-            <h1 className="font-semibold text-fg text-lg leading-tight">BV Finanzas</h1>
-            <p className="text-dim text-xs">Hola, {user?.alias}</p>
-          </div>
-        </div>
-        <div className="flex items-center gap-2">
-          <AccentMenu />
-          <ThemeToggle />
-          <Button
-            variant="secondary"
-            size="sm"
-            onClick={() => logout.mutate()}
-            loading={logout.isPending}
-          >
-            <LogOut size={16} /> Salir
-          </Button>
-        </div>
-      </header>
+      <AppHeader
+        logo={<img src="/icon.svg" alt="" className="h-10 w-10 rounded-md" />}
+        title="BV Finanzas"
+        subtitle={user?.alias ? `Hola, ${user.alias}` : undefined}
+        onLogout={() => logout.mutate()}
+        logoutLoading={logout.isPending}
+      />
 
       <MonthSwitcher value={month} onChange={setMonth} />
 
