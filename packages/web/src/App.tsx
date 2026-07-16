@@ -2,6 +2,7 @@ import { Suspense, lazy } from 'react';
 import { Route, Routes } from 'react-router-dom';
 import { ProtectedRoute } from './auth/ProtectedRoute';
 import { PublicOnlyRoute } from './auth/PublicOnlyRoute';
+import { UpdatePrompt } from './components/UpdatePrompt';
 import { PageLoader } from './components/ui';
 import { Home } from './pages/Home';
 import { Login } from './pages/Login';
@@ -20,24 +21,27 @@ const Catalog = lazy(() => import('./pages/Catalog').then((m) => ({ default: m.C
 
 export function App() {
   return (
-    <Suspense fallback={<PageLoader />}>
-      <Routes>
-        <Route element={<PublicOnlyRoute />}>
-          <Route path="/login" element={<Login />} />
-          <Route path="/register" element={<Register />} />
-          <Route path="/recover" element={<Recover />} />
-        </Route>
-        <Route element={<ProtectedRoute />}>
-          <Route path="/" element={<Home />} />
-          <Route path="/expenses" element={<Expenses />} />
-          <Route path="/incomes" element={<Incomes />} />
-          <Route path="/summary" element={<Summary />} />
-          <Route path="/reports" element={<Reports />} />
-          <Route path="/dashboard" element={<Dashboard />} />
-          <Route path="/recurring" element={<Recurring />} />
-          <Route path="/catalog" element={<Catalog />} />
-        </Route>
-      </Routes>
-    </Suspense>
+    <>
+      <UpdatePrompt />
+      <Suspense fallback={<PageLoader />}>
+        <Routes>
+          <Route element={<PublicOnlyRoute />}>
+            <Route path="/login" element={<Login />} />
+            <Route path="/register" element={<Register />} />
+            <Route path="/recover" element={<Recover />} />
+          </Route>
+          <Route element={<ProtectedRoute />}>
+            <Route path="/" element={<Home />} />
+            <Route path="/expenses" element={<Expenses />} />
+            <Route path="/incomes" element={<Incomes />} />
+            <Route path="/summary" element={<Summary />} />
+            <Route path="/reports" element={<Reports />} />
+            <Route path="/dashboard" element={<Dashboard />} />
+            <Route path="/recurring" element={<Recurring />} />
+            <Route path="/catalog" element={<Catalog />} />
+          </Route>
+        </Routes>
+      </Suspense>
+    </>
   );
 }
