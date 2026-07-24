@@ -5,11 +5,18 @@ import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ExpenseForm } from '../components/ExpenseForm';
 import { MoneyText } from '../components/MoneyText';
-import { Alert, EmptyState, Input, Skeleton, SkeletonList } from '../components/ui';
+import { Alert, EmptyState, Label, Skeleton, SkeletonList } from '../components/ui';
 import { useCatalog } from '../hooks/useCatalog';
 import { useExpenses } from '../hooks/useExpenses';
 import { useMonths, useSelectedMonth } from '../hooks/useMonths';
 import { cn } from '../lib/cn';
+
+const pad = (n: number) => String(n).padStart(2, '0');
+/** "24/07": día y mes; el año ya lo da el encabezado del mes. */
+const formatDay = (ms: number) => {
+  const d = new Date(ms);
+  return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}`;
+};
 
 export function Expenses() {
   const [month] = useSelectedMonth();
@@ -29,6 +36,7 @@ export function Expenses() {
   }
 
   const [catFilter, setCatFilter] = useState('');
+  const [memberFilter, setMemberFilter] = useState('');
   const [q, setQ] = useState('');
   const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState<Expense | null>(null);
@@ -53,6 +61,7 @@ export function Expenses() {
 
   const filtered = (expenses ?? []).filter((e) => {
     if (catFilter && e.categoryId !== catFilter) return false;
+    if (memberFilter && e.paidBy !== memberFilter) return false;
     if (q && !(e.description ?? '').toLowerCase().includes(q.toLowerCase())) return false;
     return true;
   });
@@ -123,31 +132,52 @@ export function Expenses() {
               Mes cerrado. Reabrilo desde el Resumen para agregar o editar gastos.
             </Alert>
           )}
-          <div className="flex gap-2">
-            <select
-              value={catFilter}
-              onChange={(e) => setCatFilter(e.target.value)}
-              className="medano-field__input text-sm"
-            >
-              <option value="">Todas</option>
-              {(catalog?.categories ?? []).map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.emoji ? `${c.emoji} ` : ''}
-                  {c.label}
-                </option>
-              ))}
-            </select>
-            <div className="relative flex-1">
-              <Search
-                size={16}
-                className="-translate-y-1/2 absolute top-1/2 left-3 text-dim"
-                aria-hidden
-              />
-              <Input
+          <div className="flex flex-col gap-2">
+            <div className="flex gap-2">
+              <div className="min-w-0 flex-1">
+                <Label htmlFor="f-cat">Categoría</Label>
+                <select
+                  id="f-cat"
+                  value={catFilter}
+                  onChange={(e) => setCatFilter(e.target.value)}
+                  className="medano-field__input w-full text-sm"
+                >
+                  <option value="">Todas</option>
+                  {(catalog?.categories ?? []).map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.emoji ? `${c.emoji} ` : ''}
+                      {c.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div className="min-w-0 flex-1">
+                <Label htmlFor="f-paidby">Usuario</Label>
+                <select
+                  id="f-paidby"
+                  value={memberFilter}
+                  onChange={(e) => setMemberFilter(e.target.value)}
+                  className="medano-field__input w-full text-sm"
+                >
+                  <option value="">Todos</option>
+                  {(catalog?.members ?? []).map((m) => (
+                    <option key={m.key} value={m.key}>
+                      {m.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+            {/* Patrón nativo de medano: el ícono es un affix dentro del control,
+                no un absolute encima del input (que se solapaba con el texto). */}
+            <div className="medano-field__control w-full">
+              <Search size={16} className="medano-field__affix" aria-hidden />
+              <input
+                className="medano-field__input medano-field__input--bare"
+                aria-label="Buscar por detalle"
                 placeholder="Buscar detalle…"
                 value={q}
                 onChange={(e) => setQ(e.target.value)}
-                className="pl-9"
               />
             </div>
           </div>
@@ -180,6 +210,9 @@ export function Expenses() {
                           <p className={cn('truncate', isCredit ? 'text-muted' : 'text-fg')}>
                             {cat?.label ?? 'Categoría'}
                           </p>
+                          <span className="shrink-0 text-dim text-xs tabular-nums">
+                            {formatDay(e.date)}
+                          </span>
                           {isCredit && (
                             <span className="shrink-0 rounded bg-surface-2 px-1.5 py-0.5 font-medium text-[10px] text-muted uppercase tracking-wide">
                               crédito
