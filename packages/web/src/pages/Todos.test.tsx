@@ -5,12 +5,16 @@ import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { Todos } from './Todos';
 
+/** Epoch al mediodía (evita que el huso corra el día). */
+const at = (day: number, month: number, year = 2026) =>
+  new Date(year, month - 1, day, 12).getTime();
+
 const todo = (over: Partial<Todo> & { id: string; title: string }): Todo => ({
   notes: null,
   done: false,
   doneAt: null,
   sort: 0,
-  createdAt: 0,
+  createdAt: at(24, 7),
   ...over,
 });
 
@@ -27,7 +31,11 @@ const post = vi.fn((path: string, body?: unknown) => {
     });
     return Promise.resolve({ todos });
   }
-  const created = todo({ id: `t${todos.length + 1}`, title: (body as { title: string }).title });
+  const created = todo({
+    id: `t${todos.length + 1}`,
+    title: (body as { title: string }).title,
+    createdAt: Date.now(),
+  });
   todos = [...todos, created];
   return Promise.resolve({ todo: created });
 });
@@ -79,7 +87,7 @@ describe('Todos', () => {
     vi.clearAllMocks();
     todos = [
       todo({ id: 't1', title: 'Pagar la luz', notes: 'vence el 10', sort: 0 }),
-      todo({ id: 't2', title: 'Cerrar el mes', sort: 1 }),
+      todo({ id: 't2', title: 'Cerrar el mes', sort: 1, createdAt: at(3, 8) }),
       todo({ id: 't3', title: 'Cargar el súper', done: true, doneAt: 1, sort: 2 }),
     ];
   });
@@ -87,8 +95,14 @@ describe('Todos', () => {
   it('lista los pendientes en orden y cuenta los completados', async () => {
     await renderTodos();
     expect(titlesInOrder()).toEqual(['Pagar la luz', 'Cerrar el mes', 'Cargar el súper']);
-    expect(screen.getByText('vence el 10')).toBeInTheDocument();
     expect(screen.getByText('1 de 3 completadas')).toBeInTheDocument();
+  });
+
+  it('muestra la fecha de carga, con el detalle al lado si lo tiene', async () => {
+    await renderTodos();
+    expect(screen.getByText('24/07/26 · vence el 10')).toBeInTheDocument();
+    // Sin notas queda sólo la fecha.
+    expect(screen.getByText('03/08/26')).toBeInTheDocument();
   });
 
   it('tildar manda el PATCH con done', async () => {

@@ -42,6 +42,8 @@ describe('todoService', () => {
     ]);
     expect(list.map((t) => t.sort)).toEqual([0, 1, 2]);
     expect(list.every((t) => t.done === false && t.doneAt === null)).toBe(true);
+    // `createdAt` viaja como epoch ms (el FE lo muestra en la lista).
+    expect(list.every((t) => t.createdAt > 0)).toBe(true);
   });
 
   it('tildar sella doneAt y destildar lo limpia', async () => {

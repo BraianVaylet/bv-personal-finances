@@ -6,6 +6,13 @@ import { TodoForm } from '../components/TodoForm';
 import { EmptyState, SkeletonList } from '../components/ui';
 import { useTodoMutations, useTodos } from '../hooks/useTodos';
 
+const pad = (n: number) => String(n).padStart(2, '0');
+/** "24/07/26": los pendientes no cuelgan de un mes, así que el año hace falta. */
+const formatDate = (ms: number) => {
+  const d = new Date(ms);
+  return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${String(d.getFullYear()).slice(-2)}`;
+};
+
 /** Devuelve los ids con el ítem de `index` movido un lugar en `dir`. */
 function swapped(items: Todo[], index: number, dir: -1 | 1): string[] {
   const ids = items.map((t) => t.id);
@@ -79,7 +86,10 @@ export function Todos() {
                     <p className={`truncate ${t.done ? 'text-dim line-through' : 'text-fg'}`}>
                       {t.title}
                     </p>
-                    {t.notes && <p className="truncate text-dim text-xs">{t.notes}</p>}
+                    <p className="truncate text-dim text-xs">
+                      {formatDate(t.createdAt)}
+                      {t.notes ? ` · ${t.notes}` : ''}
+                    </p>
                   </button>
                   {/* En fila y con área de toque de 40px: apilados verticalmente
                       quedaban a ~18px uno del otro y en mobile se erraba el tap. */}
