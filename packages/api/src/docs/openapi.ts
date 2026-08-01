@@ -72,7 +72,7 @@ export const openApiSpec = {
   openapi: '3.0.3',
   info: {
     title: 'BV Personal Finances API',
-    version: '1.0.0',
+    version: '1.2.0',
     description: [
       'API de finanzas personales del hogar (Hono + MongoDB).',
       '',
@@ -95,6 +95,7 @@ export const openApiSpec = {
     { name: 'Resumen y reportes', description: 'Totales, tendencias y grupos.' },
     { name: 'Grupos', description: 'Definiciones de grupos para reportes.' },
     { name: 'Recurrentes', description: 'Gastos recurrentes y su aplicación al mes.' },
+    { name: 'Pendientes', description: 'Checklist de tareas (CRUD + reordenamiento).' },
     { name: 'Export', description: 'Exportación CSV.' },
   ],
   paths: {
@@ -1047,6 +1048,74 @@ export const openApiSpec = {
       },
     },
 
+    // ── Pendientes ──
+    '/todos': {
+      get: {
+        tags: ['Pendientes'],
+        summary: 'Lista los pendientes en su orden manual',
+        security: AUTH,
+        responses: {
+          '200': jsonResponse('Pendientes', {
+            type: 'object',
+            properties: { todos: { type: 'array', items: ref('Todo') } },
+          }),
+          '401': R401,
+        },
+      },
+      post: {
+        tags: ['Pendientes'],
+        summary: 'Crea un pendiente (se agrega al final)',
+        security: AUTH_CSRF,
+        requestBody: jsonBody(ref('TodoCreateInput')),
+        responses: {
+          '201': jsonResponse('Creado', { type: 'object', properties: { todo: ref('Todo') } }),
+          '401': R401,
+          '403': R403,
+          '422': R422,
+        },
+      },
+    },
+    '/todos/reorder': {
+      post: {
+        tags: ['Pendientes'],
+        summary: 'Reordena el checklist (ids completos en el orden deseado)',
+        security: AUTH_CSRF,
+        requestBody: jsonBody(ref('TodoReorderInput')),
+        responses: {
+          '200': jsonResponse('Lista reordenada', {
+            type: 'object',
+            properties: { todos: { type: 'array', items: ref('Todo') } },
+          }),
+          '401': R401,
+          '403': R403,
+          '422': R422,
+        },
+      },
+    },
+    '/todos/{id}': {
+      patch: {
+        tags: ['Pendientes'],
+        summary: 'Edita un pendiente (título, notas o tildarlo)',
+        security: AUTH_CSRF,
+        parameters: [idParam],
+        requestBody: jsonBody(ref('TodoUpdateInput')),
+        responses: {
+          '200': jsonResponse('Editado', { type: 'object', properties: { todo: ref('Todo') } }),
+          '401': R401,
+          '403': R403,
+          '404': R404,
+          '422': R422,
+        },
+      },
+      delete: {
+        tags: ['Pendientes'],
+        summary: 'Borra un pendiente',
+        security: AUTH_CSRF,
+        parameters: [idParam],
+        responses: { '204': { description: 'Borrado.' }, '401': R401, '403': R403, '404': R404 },
+      },
+    },
+
     // ── Export ──
     '/months/{ym}/export.csv': {
       get: {
@@ -1526,6 +1595,45 @@ export const openApiSpec = {
           cardId: { ...OBJECT_ID, nullable: true },
           tag: { type: 'string', maxLength: 40, nullable: true },
           active: { type: 'boolean' },
+        },
+      },
+      Todo: {
+        type: 'object',
+        properties: {
+          id: OBJECT_ID,
+          title: { type: 'string' },
+          notes: { type: 'string', nullable: true },
+          done: { type: 'boolean' },
+          doneAt: { ...EPOCH_MS, nullable: true },
+          sort: { type: 'integer', description: 'Posición manual en el checklist (0-based).' },
+          createdAt: EPOCH_MS,
+        },
+      },
+      TodoCreateInput: {
+        type: 'object',
+        required: ['title'],
+        properties: {
+          title: { type: 'string', maxLength: 120 },
+          notes: { type: 'string', maxLength: 500 },
+        },
+      },
+      TodoUpdateInput: {
+        type: 'object',
+        properties: {
+          title: { type: 'string', maxLength: 120 },
+          notes: { type: 'string', maxLength: 500, nullable: true },
+          done: { type: 'boolean', description: '`doneAt` lo sella el servidor.' },
+        },
+      },
+      TodoReorderInput: {
+        type: 'object',
+        required: ['ids'],
+        properties: {
+          ids: {
+            type: 'array',
+            items: OBJECT_ID,
+            description: 'Todos los ids del checklist, en el orden deseado.',
+          },
         },
       },
     },

@@ -1,6 +1,14 @@
 import { currentYearMonth } from '@bv/shared';
 import { AppHeader } from '@medano-ui/react';
-import { BarChart3, LayoutDashboard, Receipt, Repeat, Tags, Wallet } from 'lucide-react';
+import {
+  BarChart3,
+  LayoutDashboard,
+  ListChecks,
+  Receipt,
+  Repeat,
+  Tags,
+  Wallet,
+} from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../auth/useAuth';
 import { MonthSwitcher } from '../components/MonthSwitcher';
@@ -136,6 +144,16 @@ export function Home() {
           <div>
             <h2 className="font-semibold text-fg">Recurrentes</h2>
             <p className="text-muted text-sm">Plantillas que se cargan cada mes.</p>
+          </div>
+        </Card>
+      </Link>
+
+      <Link to="/todos" className="block">
+        <Card className="flex items-center gap-3 transition-colors hover:bg-surface-2">
+          <ListChecks size={20} className="text-primary" />
+          <div>
+            <h2 className="font-semibold text-fg">Pendientes</h2>
+            <p className="text-muted text-sm">Checklist de tareas por hacer.</p>
           </div>
         </Card>
       </Link>

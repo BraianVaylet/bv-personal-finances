@@ -13,6 +13,7 @@ import { createIncomeRepo } from '../repositories/incomeRepo';
 import { createMonthRepo } from '../repositories/monthRepo';
 import { createRecurringRepo } from '../repositories/recurringRepo';
 import { type SessionRepo, createSessionRepo } from '../repositories/sessionRepo';
+import { createTodoRepo } from '../repositories/todoRepo';
 import { createUsageRepo } from '../repositories/usageRepo';
 import { createUserRepo } from '../repositories/userRepo';
 import { type AuthService, createAuthService } from './authService';
@@ -25,6 +26,7 @@ import { type MonthService, createMonthService } from './monthService';
 import { type RecurringService, createRecurringService } from './recurringService';
 import { type ReportService, createReportService } from './reportService';
 import { type SummaryService, createSummaryService } from './summaryService';
+import { type TodoService, createTodoService } from './todoService';
 
 export interface Services {
   auth: AuthService;
@@ -37,6 +39,7 @@ export interface Services {
   groups: GroupService;
   reports: ReportService;
   recurring: RecurringService;
+  todos: TodoService;
   sessions: SessionRepo;
 }
 
@@ -79,6 +82,7 @@ export function createServices(): Services {
   );
   const groups = createGroupService(groupRepo);
   const reports = createReportService(expenseRepo, groupRepo, incomeRepo, dollarSaleRepo);
+  const todos = createTodoService(createTodoRepo());
   return {
     auth,
     catalog,
@@ -90,6 +94,7 @@ export function createServices(): Services {
     groups,
     reports,
     recurring,
+    todos,
     sessions,
   };
 }

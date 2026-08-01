@@ -18,6 +18,7 @@ import { monthRoutes } from './routes/months';
 import { recurringRoutes } from './routes/recurring';
 import { reportRoutes } from './routes/reports';
 import { summaryRoutes } from './routes/summary';
+import { todoRoutes } from './routes/todos';
 import { createServices } from './services';
 import type { AppEnv } from './types';
 
@@ -58,6 +59,7 @@ export function createApp(): Hono<AppEnv> {
   api.route('/', groupRoutes(services)); // /groups (CRUD)
   api.route('/', reportRoutes(services)); // /months/:ym/by-category|by-card|by-tag|groups|/reports/trend
   api.route('/', recurringRoutes(services)); // /recurring + /months/:ym/apply-recurring
+  api.route('/', todoRoutes(services)); // /todos (CRUD + reorder)
   api.route('/', exportRoutes(services)); // /months/:ym/export.csv
 
   app.route('/api', api);

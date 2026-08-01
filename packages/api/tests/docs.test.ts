@@ -20,6 +20,8 @@ describe('documentación de la API', () => {
       '/months/{ym}/summary',
       '/reports/trend',
       '/recurring',
+      '/todos',
+      '/todos/reorder',
       '/months/{ym}/export.csv',
     ]) {
       expect(spec.paths).toHaveProperty([path]);

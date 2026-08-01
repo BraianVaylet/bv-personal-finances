@@ -133,6 +133,19 @@ export interface RecurringExpense {
   active: boolean;
 }
 
+// ── Pendientes (v1.2) ───────────────────────────────────────────────────────
+
+/** Tarea del checklist "Pendientes". `sort` es la posición manual (0-based). */
+export interface Todo {
+  id: string;
+  title: string;
+  notes: string | null;
+  done: boolean;
+  doneAt: number | null; // epoch ms; null si está pendiente
+  sort: number;
+  createdAt: number; // epoch ms
+}
+
 // ── Grupos y reportes (Fase 7) ──────────────────────────────────────────────
 
 export type GroupSelectorType = 'category' | 'subcategory' | 'tag';
