@@ -81,24 +81,26 @@ export function Todos() {
                     </p>
                     {t.notes && <p className="truncate text-dim text-xs">{t.notes}</p>}
                   </button>
-                  <div className="flex shrink-0 flex-col">
+                  {/* En fila y con área de toque de 40px: apilados verticalmente
+                      quedaban a ~18px uno del otro y en mobile se erraba el tap. */}
+                  <div className="flex shrink-0 items-center gap-1">
                     <button
                       type="button"
                       aria-label={`Subir ${t.title}`}
                       disabled={i === 0 || reorder.isPending}
                       onClick={() => reorder.mutate(swapped(items, i, -1))}
-                      className="text-muted hover:text-fg disabled:opacity-30"
+                      className="flex h-10 w-10 items-center justify-center rounded-lg text-muted hover:bg-surface-2 hover:text-fg disabled:pointer-events-none disabled:opacity-30"
                     >
-                      <ChevronUp size={18} />
+                      <ChevronUp size={20} />
                     </button>
                     <button
                       type="button"
                       aria-label={`Bajar ${t.title}`}
                       disabled={i === items.length - 1 || reorder.isPending}
                       onClick={() => reorder.mutate(swapped(items, i, 1))}
-                      className="text-muted hover:text-fg disabled:opacity-30"
+                      className="flex h-10 w-10 items-center justify-center rounded-lg text-muted hover:bg-surface-2 hover:text-fg disabled:pointer-events-none disabled:opacity-30"
                     >
-                      <ChevronDown size={18} />
+                      <ChevronDown size={20} />
                     </button>
                   </div>
                 </li>
