@@ -16,6 +16,7 @@ import { SummaryCard, SummaryCardSkeleton } from '../components/SummaryCard';
 import { Alert, Card, EmptyState, Skeleton } from '../components/ui';
 import { useMonths, useSelectedMonth } from '../hooks/useMonths';
 import { useSummary } from '../hooks/useSummary';
+import { useTodos } from '../hooks/useTodos';
 
 /** Días que faltan para terminar el mes (si es el mes actual). */
 function daysLeftInCurrentMonth(ym: string): number | null {
@@ -31,6 +32,11 @@ export function Home() {
   const { data: months, isPending: monthsPending } = useMonths();
   const current = months?.find((m) => m.yearMonth === month);
   const { data: summary } = useSummary(month, !!current);
+  const { data: todos } = useTodos();
+
+  // Los pendientes no cuelgan del mes: el aviso va arriba de todo, antes del
+  // selector, para que se vea aunque estés mirando un mes viejo.
+  const pending = todos?.filter((t) => !t.done).length ?? 0;
 
   const daysLeft = daysLeftInCurrentMonth(month);
   const showEndAlert = daysLeft !== null && daysLeft <= 3 && daysLeft >= 0;
@@ -44,6 +50,16 @@ export function Home() {
         onLogout={() => logout.mutate()}
         logoutLoading={logout.isPending}
       />
+
+      {pending > 0 && (
+        <Link to="/todos" className="block">
+          <Alert tone="info">
+            {pending === 1
+              ? 'Tenés 1 pendiente por completar.'
+              : `Tenés ${pending} pendientes por completar.`}
+          </Alert>
+        </Link>
+      )}
 
       <MonthSwitcher value={month} onChange={setMonth} />
 
