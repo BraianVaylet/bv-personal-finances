@@ -17,6 +17,7 @@ const Summary = lazy(() => import('./pages/Summary').then((m) => ({ default: m.S
 const Reports = lazy(() => import('./pages/Reports').then((m) => ({ default: m.Reports })));
 const Dashboard = lazy(() => import('./pages/Dashboard').then((m) => ({ default: m.Dashboard })));
 const Recurring = lazy(() => import('./pages/Recurring').then((m) => ({ default: m.Recurring })));
+const Todos = lazy(() => import('./pages/Todos').then((m) => ({ default: m.Todos })));
 const Catalog = lazy(() => import('./pages/Catalog').then((m) => ({ default: m.Catalog })));
 
 export function App() {
@@ -38,6 +39,7 @@ export function App() {
             <Route path="/reports" element={<Reports />} />
             <Route path="/dashboard" element={<Dashboard />} />
             <Route path="/recurring" element={<Recurring />} />
+            <Route path="/todos" element={<Todos />} />
             <Route path="/catalog" element={<Catalog />} />
           </Route>
         </Routes>

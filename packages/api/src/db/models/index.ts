@@ -10,6 +10,7 @@ import { PaymentMethod } from './PaymentMethod';
 import { RecurringExpense } from './RecurringExpense';
 import { Session } from './Session';
 import { Subcategory } from './Subcategory';
+import { Todo } from './Todo';
 import { User } from './User';
 
 export {
@@ -26,6 +27,7 @@ export {
   Group,
   RecurringExpense,
   PaymentMethod,
+  Todo,
 };
 
 /** Sincroniza índices (unique, TTL de sesiones, etc.). Llamar tras conectar. */
@@ -44,5 +46,6 @@ export async function ensureIndexes(): Promise<void> {
     Group.init(),
     RecurringExpense.init(),
     PaymentMethod.init(),
+    Todo.init(),
   ]);
 }
